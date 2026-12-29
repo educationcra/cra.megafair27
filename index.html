@@ -6,6 +6,21 @@
   <title>CRA MEGA FAIR 2027 — Unlock Your Career. Expand Your Mind.</title>
   <meta name="description" content="มหกรรมที่รวม 3 งานสำคัญของราชวิทยาลัยจุฬาภรณ์ไว้ในที่เดียว: CRA Job Fair, CRA Book Fair และ CRA FAIR วันพุธที่ 3 กุมภาพันธ์ 2570 เวลา 08.30 – 17.00 น. ณ ห้องประชุม Convention Hall ชั้น 6 อาคารกรมพระศรีสวางควัฒน โรงพยาบาลจุฬาภรณ์" />
 
+  <!-- ตรวจจับ LINE In-App Browser และสั่งเด้งไปเปิดใน Safari / Chrome อัตโนมัติทันที -->
+  <script>
+    (function () {
+      try {
+        var ua = navigator.userAgent || "";
+        var isLine = /\bLine\//i.test(ua);
+        if (isLine && !/[?&]openExternalBrowser=1\b/i.test(window.location.search)) {
+          var url = new URL(window.location.href);
+          url.searchParams.set("openExternalBrowser", "1");
+          window.location.replace(url.toString());
+        }
+      } catch (e) {}
+    })();
+  </script>
+
   <!-- Tailwind CSS & Fonts -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -684,10 +699,26 @@
         </p>
       </div>
     </div>
-    <div class="border-t border-white/10 py-4 px-4 text-center text-[11px] text-blue-200/70">
-      © 2027 CRA MEGA FAIR 2027 — ราชวิทยาลัยจุฬาภรณ์
+    <div class="border-t border-white/10 py-4 px-4 text-center text-[11px] text-blue-200/75 leading-relaxed">
+      <div>© 2027 CRA MEGA FAIR 2027 — ราชวิทยาลัยจุฬาภรณ์</div>
+      <div class="text-blue-200/60 mt-0.5">By Chanon Jeera</div>
     </div>
   </footer>
+
+  <!-- แถบแจ้งเตือนด้านล่างกรณีเปิดผ่านเบราว์เซอร์ในแอป (LINE / Facebook / IG) -->
+  <div id="inAppBottomBar" class="hidden fixed bottom-3 inset-x-3 z-50 max-w-xl mx-auto">
+    <div class="rounded-2xl bg-craNavy/95 backdrop-blur-md text-white border border-white/20 shadow-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div class="text-xs leading-snug">
+        <div class="font-extrabold text-amber-300">แนะนำให้เปิดใน Safari / Chrome</div>
+        <div class="text-blue-100/90 mt-0.5">เพื่อให้สามารถลงทะเบียนด้วยบัญชี Google ได้โดยไม่ค้าง</div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a id="idxAndroidChromeBtn" href="#" class="hidden px-3.5 py-2 rounded-xl bg-craOrange hover:bg-orange-600 text-white text-xs font-extrabold whitespace-nowrap">เปิดใน Chrome</a>
+        <button type="button" id="idxCopyUrlBtn" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-extrabold whitespace-nowrap">คัดลอกลิงก์</button>
+        <button type="button" id="idxCloseBarBtn" aria-label="ปิด" class="p-1.5 rounded-lg text-blue-200 hover:bg-white/10">✕</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     (function () {
@@ -978,7 +1009,59 @@
         });
       });
 
+      // แจ้งเตือนหากเปิดผ่าน In-App Browser (LINE / Facebook / IG / TikTok)
+      function initInAppBrowserNotice() {
+        try {
+          const ua = navigator.userAgent || '';
+          const isInApp = /\b(Line\/|FBAN|FBAV|FB_IAB|Messenger|Instagram|BytedanceWebview|Musical_ly|TikTok)\b/i.test(ua);
+          if (!isInApp) return;
+
+          const bar = document.getElementById('inAppBottomBar');
+          const chromeBtn = document.getElementById('idxAndroidChromeBtn');
+          const copyBtn = document.getElementById('idxCopyUrlBtn');
+          const closeBtn = document.getElementById('idxCloseBarBtn');
+          if (!bar) return;
+
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('openExternalBrowser');
+
+          if (/Android/i.test(ua) && chromeBtn) {
+            chromeBtn.href = 'intent://' + cleanUrl.host + cleanUrl.pathname + cleanUrl.search + cleanUrl.hash +
+              '#Intent;scheme=https;package=com.android.chrome;end';
+            chromeBtn.classList.remove('hidden');
+          }
+
+          if (copyBtn) {
+            copyBtn.addEventListener('click', async () => {
+              try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                  await navigator.clipboard.writeText(cleanUrl.toString());
+                } else {
+                  const ta = document.createElement('textarea');
+                  ta.value = cleanUrl.toString();
+                  ta.style.position = 'fixed';
+                  ta.style.opacity = '0';
+                  document.body.appendChild(ta);
+                  ta.select();
+                  document.execCommand('copy');
+                  document.body.removeChild(ta);
+                }
+                copyBtn.textContent = '✓ คัดลอกแล้ว';
+                setTimeout(() => { copyBtn.textContent = 'คัดลอกลิงก์'; }, 2500);
+              } catch (e) {}
+            });
+          }
+
+          if (closeBtn) {
+            closeBtn.addEventListener('click', () => bar.classList.add('hidden'));
+          }
+
+          bar.classList.remove('hidden');
+        } catch (e) {}
+      }
+
       // เริ่มต้นทำงานทั้งหมด
+      initInAppBrowserNotice();
       initPageImages();
       initMobileMenu();
       startEventCountdown();
