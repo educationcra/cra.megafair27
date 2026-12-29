@@ -103,6 +103,27 @@
       background-color: #f4f7fb;
     }
 
+    /* ฟอนต์เฉพาะชื่องาน CRA MEGA FAIR 2027 ใช้ Noto Sans Thai */
+    .font-event-title {
+      font-family: 'Noto Sans Thai', 'Inter', sans-serif !important;
+    }
+
+    /* เงาขาวฟุ้งรอบตัวอักษรสำหรับข้อความที่ไม่ได้อยู่ในการ์ด เพื่อให้ลอยเด่นไม่จมกับลายพื้นหลัง */
+    .text-glow-white {
+      text-shadow:
+        0 0 8px rgba(255, 255, 255, 1),
+        0 0 18px rgba(255, 255, 255, 0.96),
+        0 0 32px rgba(255, 255, 255, 0.88),
+        0 1px 2px rgba(255, 255, 255, 1);
+    }
+    .text-glow-white-gradient {
+      text-shadow: none !important;
+      filter:
+        drop-shadow(0 0 6px rgba(255, 255, 255, 1))
+        drop-shadow(0 0 14px rgba(255, 255, 255, 0.95))
+        drop-shadow(0 0 24px rgba(255, 255, 255, 0.85));
+    }
+
     /* อนิเมชันเคลื่อนไหวลอยนุ่มๆ ให้ล้อกับหน้าแรก */
     @keyframes floatCharacter {
       0%, 100% { transform: translateY(0px) scale(1); }
@@ -301,11 +322,11 @@
       <span>กลับหน้าหลัก</span>
     </a>
     <!-- ซ่อนการ์ดมุมบนขวาในหน้าแรก (viewAuth) เพื่อไม่ให้ซ้ำกับโลโก้ด้านล่าง และจะแสดงเฉพาะหน้าฟอร์ม/หน้าบัตร -->
-    <div id="headerEventBadge" class="hidden flex items-center gap-2.5 bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-2xl px-3 py-1.5 shadow-sm">
-      <img id="regHeaderLogoImg" referrerpolicy="no-referrer" alt="โลโก้ CRA MEGA FAIR 2027" class="w-8 h-8 object-contain shrink-0" />
-      <div class="text-right leading-tight">
-        <div class="text-xs sm:text-sm font-extrabold tracking-tight text-craNavy">CRA MEGA FAIR <span class="text-craOrange">2027</span></div>
-        <div class="text-[10px] sm:text-xs text-slate-500 font-semibold">3 ก.พ. 2570 • 08.30 – 17.00 น.</div>
+    <div id="headerEventBadge" class="hidden flex items-center gap-2.5 bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-2xl px-3.5 py-1.5 shadow-sm">
+      <img id="regHeaderLogoImg" referrerpolicy="no-referrer" alt="โลโก้ CRA MEGA FAIR 2027" class="h-7 w-auto object-contain shrink-0" />
+      <div class="text-right">
+        <div class="text-xs sm:text-sm font-extrabold text-craNavy tracking-tight leading-tight">CRA MEGA FAIR <span class="text-craOrange">2027</span></div>
+        <div class="text-[11px] text-slate-500 font-medium">3 ก.พ. 2570 • 08.30 – 17.00 น.</div>
       </div>
     </div>
   </header>
@@ -331,11 +352,11 @@
           </div>
         </div>
 
-        <h1 class="text-2xl sm:text-4xl font-extrabold text-craNavy tracking-tight leading-tight">
+        <h1 class="text-glow-white text-2xl sm:text-4xl font-extrabold text-craNavy tracking-tight leading-tight">
           ลงทะเบียนเข้าร่วมงาน
-          <span class="block text-transparent bg-clip-text bg-gradient-to-r from-craOrange to-amber-500">CRA MEGA FAIR 2027</span>
+          <span class="font-event-title text-glow-white-gradient block text-transparent bg-clip-text bg-gradient-to-r from-craOrange to-amber-500">CRA MEGA FAIR 2027</span>
         </h1>
-        <p class="text-xs sm:text-sm font-bold text-slate-600">“Unlock Your Career. Expand Your Mind.”</p>
+        <p class="text-glow-white text-xs sm:text-sm font-bold text-slate-600">“Unlock Your Career. Expand Your Mind.”</p>
       </div>
 
       <!-- ภาพตัวละครทั้ง 3 โซนพร้อมอนิเมชันเคลื่อนไหว (ขยายให้ใหญ่เด่นชัด) -->
@@ -637,9 +658,9 @@
             <!-- รหัสนักศึกษา CRA -->
             <div id="field-student-id" class="hidden">
               <label class="block text-sm font-semibold mb-1.5 text-slate-700">
-                <i class="fi fi-sr-id-card-clip-alt text-slate-400 mr-1.5 align-middle"></i>รหัสนักศึกษา (7 หลัก) <span class="text-red-500">*</span>
+                <i class="fi fi-sr-id-card-clip-alt text-slate-400 mr-1.5 align-middle"></i>รหัสนักศึกษา <span class="text-red-500">*</span>
               </label>
-              <input type="text" name="studentId" id="studentIdInput" maxlength="7" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full input-field rounded-xl p-3 text-sm tracking-wider" placeholder="กรอกรหัสนักศึกษา 7 หลัก" />
+              <input type="text" name="studentId" id="studentIdInput" maxlength="13" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 13)" class="w-full input-field rounded-xl p-3 text-sm tracking-wider" placeholder="กรอกรหัสนักศึกษา" />
             </div>
 
             <!-- หลักสูตร CRA (11 หลักสูตร) -->
@@ -1759,8 +1780,8 @@
           const sid = document.getElementById("studentIdInput").value.trim();
           const curr = document.getElementById("curriculumInput").value;
           const yr = document.getElementById("yearSelect").value;
-          if (sid.length !== 7) {
-            Swal.fire({ icon: "warning", title: "รหัสนักศึกษาไม่ถูกต้อง", text: "กรุณากรอกรหัสนักศึกษา 7 หลัก", confirmButtonColor: "#f25c24" });
+          if (!sid) {
+            Swal.fire({ icon: "warning", title: "ข้อมูลไม่ครบถ้วน", text: "กรุณากรอกรหัสนักศึกษา", confirmButtonColor: "#f25c24" });
             return;
           }
           if (!curr || !yr) {
