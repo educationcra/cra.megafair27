@@ -5,6 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ลงทะเบียนเข้าร่วมงาน — CRA MEGA FAIR 2027</title>
 
+  <!-- ตรวจจับ LINE In-App Browser และสั่งเด้งไปเปิดใน Safari / Chrome อัตโนมัติทันที -->
+  <script>
+    (function () {
+      try {
+        var ua = navigator.userAgent || "";
+        var isLine = /\bLine\//i.test(ua);
+        if (isLine && !/[?&]openExternalBrowser=1\b/i.test(window.location.search)) {
+          var url = new URL(window.location.href);
+          url.searchParams.set("openExternalBrowser", "1");
+          window.location.replace(url.toString());
+        }
+      } catch (e) {}
+    })();
+  </script>
+
   <!-- Tailwind CSS & Fonts ให้เข้าชุดกับหน้าหลัก CRA MEGA FAIR 2027 -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1022,6 +1037,63 @@
     </section>
 
   </main>
+
+  <!-- ==================== MODAL: แจ้งเตือนเมื่อเปิดใน In-App Browser (LINE / Facebook / IG) ==================== -->
+  <div id="inAppBrowserModal" class="hidden fixed inset-0 z-[120] flex items-center justify-center p-4 bg-craNavy/80 backdrop-blur-md">
+    <div class="w-full max-w-md rounded-[2rem] bg-white border-2 border-orange-200 shadow-2xl overflow-hidden text-center fade-in">
+      <div class="bg-gradient-to-r from-craNavy to-craBlue text-white px-6 py-5 space-y-1">
+        <div class="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 mx-auto flex items-center justify-center mb-2">
+          <svg class="w-6 h-6 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+          </svg>
+        </div>
+        <h3 class="text-lg sm:text-xl font-extrabold leading-tight">กรุณาเปิดในเบราว์เซอร์ภายนอก</h3>
+        <p class="text-xs text-blue-100">เพื่อให้สามารถเข้าสู่ระบบด้วยบัญชี Google ได้อย่างสมบูรณ์</p>
+      </div>
+
+      <div class="p-6 space-y-4 text-left">
+        <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-900 leading-relaxed">
+          <strong>เหตุผล:</strong> เบราว์เซอร์ภายในแอป (<span id="inAppNameLabel">LINE / Facebook</span>) มักบล็อกหน้าต่างเข้าสู่ระบบของ Google ทำให้หน้าจอขาวหรือค้าง
+        </div>
+
+        <!-- วิธีเปิดตามระบบปฏิบัติการ (iOS / Android) -->
+        <div id="inAppGuideSteps" class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-700 space-y-1.5 leading-relaxed">
+          <!-- เติมอัตโนมัติตาม iOS / Android -->
+        </div>
+
+        <div class="space-y-2.5 pt-1">
+          <!-- ปุ่มเปิดใน Chrome ทันที (แสดงเฉพาะ Android) -->
+          <a
+            id="btnOpenAndroidChrome"
+            href="#"
+            class="hidden w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-craOrange to-orange-600 hover:from-orange-600 hover:to-red-600 text-white text-sm font-extrabold shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2 transition active:scale-95"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            <span>เปิดด้วย Google Chrome ทันที</span>
+          </a>
+
+          <!-- ปุ่มคัดลอกลิงก์ไปวางใน Safari / Chrome -->
+          <button
+            type="button"
+            id="btnCopyRegUrl"
+            onclick="copyCurrentUrlForBrowser()"
+            class="w-full py-3.5 px-4 rounded-2xl bg-craNavy hover:bg-blue-900 text-white text-sm font-extrabold shadow-md flex items-center justify-center gap-2 transition active:scale-95"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            <span id="btnCopyRegUrlText">คัดลอกลิงก์ เพื่อนำไปวางใน Safari / Chrome</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="dismissInAppModal()"
+            class="w-full py-2 text-xs font-bold text-slate-400 hover:text-slate-600 transition"
+          >
+            ปิดหน้าต่างนี้ (ลองดำเนินการต่อในแอป)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== MODAL: กราฟิกยืนยันการลงทะเบียนสำเร็จสไตล์ไทยร่วมสมัย ==================== -->
   <div id="thaiSuccessModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-craNavy/65 backdrop-blur-md">
@@ -2195,7 +2267,96 @@
     }
 
     // ==================== 7. เริ่มต้นทำงานเมื่อโหลดหน้า ====================
+    function detectInAppBrowserAndGuide() {
+      try {
+        const ua = navigator.userAgent || "";
+        const isLine = /\bLine\//i.test(ua);
+        const isFacebook = /\b(FBAN|FBAV|FB_IAB|Messenger)\b/i.test(ua);
+        const isInstagram = /\bInstagram\b/i.test(ua);
+        const isTikTok = /\b(BytedanceWebview|Musical_ly|TikTok)\b/i.test(ua);
+        const isInApp = isLine || isFacebook || isInstagram || isTikTok;
+        if (!isInApp) return;
+
+        const isIOS = /iPhone|iPad|iPod/i.test(ua);
+        const isAndroid = /Android/i.test(ua);
+
+        const appName = isLine ? "LINE" : isFacebook ? "Facebook / Messenger" : isInstagram ? "Instagram" : "TikTok";
+        const nameLabel = document.getElementById("inAppNameLabel");
+        if (nameLabel) nameLabel.textContent = appName;
+
+        const guideEl = document.getElementById("inAppGuideSteps");
+        if (guideEl) {
+          if (isIOS) {
+            guideEl.innerHTML = `
+              <div class="font-extrabold text-craNavy">วิธีเปิดใน Safari (iPhone / iPad):</div>
+              <div>1. แตะไอคอน <strong>จุด 3 จุด (⋯)</strong> หรือ <strong>ปุ่มแชร์ / เข็มทิศ</strong> ที่มุมขวาล่างหรือมุมขวาบน</div>
+              <div>2. เลือกเมนู <strong>"เปิดด้วยเบราว์เซอร์เริ่มต้น"</strong> หรือ <strong>"เปิดใน Safari"</strong></div>
+              <div>3. หรือกดปุ่ม <strong>คัดลอกลิงก์</strong> ด้านล่างแล้วนำไปวางในแอป Safari</div>
+            `;
+          } else {
+            guideEl.innerHTML = `
+              <div class="font-extrabold text-craNavy">วิธีเปิดใน Chrome (Android):</div>
+              <div>1. กดปุ่มสีส้ม <strong>"เปิดด้วย Google Chrome ทันที"</strong> ด้านล่าง</div>
+              <div>2. หรือแตะ <strong>จุด 3 จุด (⋮)</strong> มุมขวาบน แล้วเลือก <strong>"เปิดในเบราว์เซอร์"</strong></div>
+            `;
+          }
+        }
+
+        if (isAndroid) {
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete("openExternalBrowser");
+          const intentUrl = "intent://" + cleanUrl.host + cleanUrl.pathname + cleanUrl.search + cleanUrl.hash +
+            "#Intent;scheme=https;package=com.android.chrome;end";
+          const chromeBtn = document.getElementById("btnOpenAndroidChrome");
+          if (chromeBtn) {
+            chromeBtn.href = intentUrl;
+            chromeBtn.classList.remove("hidden");
+          }
+        }
+
+        const modal = document.getElementById("inAppBrowserModal");
+        if (modal) modal.classList.remove("hidden");
+      } catch (e) {}
+    }
+
+    async function copyCurrentUrlForBrowser() {
+      const btnText = document.getElementById("btnCopyRegUrlText");
+      try {
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete("openExternalBrowser");
+        const textToCopy = cleanUrl.toString();
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(textToCopy);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = textToCopy;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+
+        if (btnText) {
+          btnText.textContent = "✓ คัดลอกลิงก์แล้ว! นำไปวางใน Safari / Chrome ได้เลย";
+          setTimeout(() => {
+            btnText.textContent = "คัดลอกลิงก์ เพื่อนำไปวางใน Safari / Chrome";
+          }, 3000);
+        }
+      } catch (e) {
+        if (btnText) btnText.textContent = "กรุณาแตะมุมขวาบน/ล่างเพื่อเปิดในเบราว์เซอร์";
+      }
+    }
+
+    function dismissInAppModal() {
+      const modal = document.getElementById("inAppBrowserModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
+      detectInAppBrowserAndGuide();
       initRegVisuals();
       initCRADropdown();
       initCurriculumDropdown();
