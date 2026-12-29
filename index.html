@@ -271,42 +271,63 @@
     </section>
 
     <!-- ===================== 3. แบนเนอร์สิทธิพิเศษ PHOTOBOOTH ฟรี ===================== -->
-    <section id="perks" class="max-w-7xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16">
-      <div class="rounded-3xl p-[2px] bg-gradient-to-r from-craOrange via-amber-400 to-craNavy shadow-xl">
-        <div class="glass-surface rounded-[22px] p-6 sm:p-8 flex flex-col lg:flex-row items-center justify-between gap-6">
-          <div class="space-y-3 text-center lg:text-left max-w-2xl">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-100 text-craOrange text-xs font-extrabold">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
-              <span>สิทธิพิเศษสำหรับผู้ลงทะเบียนเข้าร่วมงาน</span>
+    <section id="perks" class="max-w-7xl mx-auto px-4 sm:px-6 pt-14 sm:pt-20">
+      <div class="relative rounded-3xl p-[2px] bg-gradient-to-r from-craOrange via-amber-400 to-craNavy shadow-xl">
+        <div class="relative rounded-[22px] bg-gradient-to-r from-orange-50/95 via-amber-50/80 to-slate-100/90 backdrop-blur-md flex flex-col lg:flex-row items-center lg:items-stretch">
+
+          <!-- มุมซ้าย: ภาพตู้ CRA Photobooth รับขอบมนล่างซ้ายและลอยเด่นพ้นขอบบนเล็กน้อย -->
+          <div class="relative w-full lg:w-[270px] xl:w-[305px] shrink-0 flex items-end justify-center lg:justify-start pt-5 lg:pt-0 px-4 lg:px-0">
+            <img
+              id="perksPhotoboothImg"
+              referrerpolicy="no-referrer"
+              alt="CRA Photobooth ภายในงาน CRA MEGA FAIR 2027"
+              class="w-56 sm:w-64 lg:w-[285px] xl:w-[315px] max-w-full lg:max-w-none h-auto object-contain object-bottom lg:-mt-8 lg:-ml-1 rounded-bl-[22px] drop-shadow-[0_12px_22px_rgba(15,45,107,0.18)] select-none"
+            />
+          </div>
+
+          <!-- เนื้อหากลางและขวา + 3 ขั้นตอน -->
+          <div class="flex-1 w-full p-5 sm:p-7 lg:pl-4 lg:pr-8 lg:py-7 lg:pb-12 flex flex-col justify-center space-y-3 text-center lg:text-left">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-100/90 text-craOrange text-xs font-extrabold">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
+                <span>สิทธิพิเศษสำหรับผู้ลงทะเบียนเข้าร่วมงาน</span>
+              </div>
             </div>
+
             <h2 class="text-xl sm:text-3xl font-extrabold text-craNavy leading-tight">
               ผู้ลงทะเบียนจะรับคูปอง <span class="text-craOrange">Photobooth</span> ภายในงานฟรี!
             </h2>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-2xl mx-auto lg:mx-0">
               เข้าร่วมงานฟรีไม่มีค่าใช้จ่าย เพียงลงทะเบียนด้วยบัญชี Google ล่วงหน้าแล้วนำ QR Code มาเช็คอินหน้างาน หรือลงทะเบียน Walk-in ในวันงานเพื่อรับสิทธิ์ถ่ายภาพที่ระลึกฟรีทันที (1 บัญชี / 1 สิทธิ์)
             </p>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 text-left text-xs">
-              <div class="bg-white/90 border border-slate-200 rounded-2xl p-3 flex items-center gap-2.5">
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-left text-xs max-w-3xl">
+              <div class="bg-white/95 border border-slate-200/80 rounded-2xl p-3 flex items-center gap-2.5 shadow-sm">
                 <span class="w-7 h-7 rounded-full bg-craNavy text-white font-extrabold flex items-center justify-center shrink-0">1</span>
-                <span class="font-semibold text-slate-700">ลงทะเบียนด้วยบัญชี Google</span>
+                <span class="font-semibold text-slate-700 leading-snug">ลงทะเบียนด้วยบัญชี Google</span>
               </div>
-              <div class="bg-white/90 border border-slate-200 rounded-2xl p-3 flex items-center gap-2.5">
+              <div class="bg-white/95 border border-slate-200/80 rounded-2xl p-3 flex items-center gap-2.5 shadow-sm">
                 <span class="w-7 h-7 rounded-full bg-craOrange text-white font-extrabold flex items-center justify-center shrink-0">2</span>
-                <span class="font-semibold text-slate-700">เช็คอินหน้างานชั้น 6 (หรือ Walk-in)</span>
+                <span class="font-semibold text-slate-700 leading-snug">เช็คอินหน้างานชั้น 6 (หรือ Walk-in)</span>
               </div>
-              <div class="bg-white/90 border border-slate-200 rounded-2xl p-3 flex items-center gap-2.5">
+              <div class="bg-white/95 border border-slate-200/80 rounded-2xl p-3 flex items-center gap-2.5 shadow-sm">
                 <span class="w-7 h-7 rounded-full bg-emerald-600 text-white font-extrabold flex items-center justify-center shrink-0">3</span>
-                <span class="font-semibold text-slate-700">ปลดล็อก QR คูปอง Photobooth ฟรี!</span>
+                <span class="font-semibold text-slate-700 leading-snug">ปลดล็อก QR คูปอง Photobooth ฟรี!</span>
               </div>
+            </div>
+
+            <!-- ปุ่มลงทะเบียนมุมขวาล่าง (รับขอบมนล่างขวาตามภาพตัวอย่าง) -->
+            <div class="pt-3 lg:pt-0 lg:absolute lg:-bottom-2.5 lg:-right-1 z-20 flex justify-center lg:justify-end">
+              <a
+                href="register.html"
+                class="w-full sm:w-auto lg:min-w-[240px] text-center px-8 py-4 rounded-2xl bg-gradient-to-r from-craOrange to-orange-600 hover:from-orange-600 hover:to-red-600 text-white font-extrabold text-sm sm:text-base shadow-xl shadow-orange-500/35 ring-2 ring-white/80 transition-all hover:-translate-y-0.5 active:scale-[0.98]"
+              >
+                ลงทะเบียนรับสิทธิ์ฟรี →
+              </a>
             </div>
           </div>
 
-          <div class="w-full lg:w-auto shrink-0 flex flex-col items-center gap-2">
-            <a href="register.html" class="w-full lg:w-64 text-center px-6 py-4 rounded-2xl bg-gradient-to-r from-craOrange to-orange-600 hover:from-orange-600 hover:to-red-600 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-orange-500/30 transition-all hover:-translate-y-0.5">
-              ลงทะเบียนรับสิทธิ์ฟรี →
-            </a>
-            <span class="text-[11px] text-slate-500 font-medium">ลงทะเบียนแล้ว? กดเพื่อเปิดดูบัตร E-Pass</span>
-          </div>
         </div>
       </div>
     </section>
@@ -619,6 +640,7 @@
         BG_BASE_FILE_ID: '1qdHFQUuomXmAA5qbA6AIZMlGdP2gltsR',
         BG_MID_FILE_ID: '1dbtJIH2o0B8QhQe3HvfvAu43nt18KDCZ',
         HERO_CHARACTERS_FILE_ID: '1EKHJLPCQ1xKNNG6fIJRcnLTNn8n2bCfw',
+        PHOTOBOOTH_IMG_FILE_ID: '12HFGT8CPI6pYwM-AJqqN8HIAXe75X1IM',
         VENUE_BUILDING_FILE_ID: '1S5YrDdHduz-5bRgvQzFx34zXlCla4Brs',
         MIN_VISITORS_TO_SHOW: 300,
       };
@@ -670,6 +692,10 @@
           document.getElementById('heroCharactersImg'),
           CONFIG.HERO_CHARACTERS_FILE_ID,
           'https://placehold.co/600x480/e0f2fe/0f2d6b?text=CRA+MEGA+FAIR+2027'
+        );
+        loadDriveImageWithFallback(
+          document.getElementById('perksPhotoboothImg'),
+          CONFIG.PHOTOBOOTH_IMG_FILE_ID
         );
         loadDriveImageWithFallback(
           document.getElementById('venueBuildingImg'),
