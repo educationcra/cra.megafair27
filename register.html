@@ -30,7 +30,7 @@
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: { sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif'] },
+          fontFamily: { sans: ['"Chulabhorn Likit Text"', '"Noto Sans Thai"', 'Inter', 'sans-serif'] },
           colors: {
             craNavy: '#0f2d6b',
             craBlue: '#1b3d7a',
@@ -45,8 +45,57 @@
   </script>
 
   <style>
-    body { font-family: 'Noto Sans Thai', 'Inter', sans-serif; overflow-x: hidden; }
-    div:where(.swal2-container) { font-family: 'Noto Sans Thai', sans-serif !important; }
+    /* ฟอนต์พระราชทาน จุฬาภรณ์ลิขิต (วางไฟล์ .woff2 ไว้หน้าแรกเดียวกับ register.html) */
+    @font-face {
+      font-family: 'Chulabhorn Likit Text';
+      src: url('./chulabhornlikittext-light.woff2') format('woff2');
+      font-weight: 300;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Chulabhorn Likit Text';
+      src: url('./chulabhornlikittext-regular.woff2') format('woff2');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Chulabhorn Likit Text';
+      src: url('./chulabhornlikittext-regular.woff2') format('woff2');
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Chulabhorn Likit Text';
+      src: url('./chulabhornlikittext-bold.woff2') format('woff2');
+      font-weight: 600 800;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    /* ปรับขนาดฟอนต์ฐานให้สมดุลทุกอุปกรณ์ (ไม่เล็กและไม่ใหญ่เกินไป) */
+    html {
+      font-size: 16px;
+      overflow-x: clip;
+      overscroll-behavior-x: none;
+      max-width: 100%;
+    }
+    @media (min-width: 768px) {
+      html { font-size: 16.5px; }
+    }
+    @media (min-width: 1280px) {
+      html { font-size: 17px; }
+    }
+
+    body {
+      font-family: 'Chulabhorn Likit Text', 'Noto Sans Thai', 'Inter', sans-serif;
+      overflow-x: clip;
+      overscroll-behavior-x: none;
+      max-width: 100%;
+    }
+    div:where(.swal2-container) { font-family: 'Chulabhorn Likit Text', 'Noto Sans Thai', sans-serif !important; }
     div:where(.swal2-popup) { border-radius: 22px !important; }
 
     /* สีพื้นหลังสำรองระหว่างโหลดภาพพื้นหลัง */
@@ -251,7 +300,8 @@
       <i class="fi fi-sr-arrow-small-left text-lg leading-none mt-0.5"></i>
       <span>กลับหน้าหลัก</span>
     </a>
-    <div class="flex items-center gap-2.5 bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-2xl px-3 py-1.5 shadow-sm">
+    <!-- ซ่อนการ์ดมุมบนขวาในหน้าแรก (viewAuth) เพื่อไม่ให้ซ้ำกับโลโก้ด้านล่าง และจะแสดงเฉพาะหน้าฟอร์ม/หน้าบัตร -->
+    <div id="headerEventBadge" class="hidden flex items-center gap-2.5 bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-2xl px-3 py-1.5 shadow-sm">
       <img id="regHeaderLogoImg" referrerpolicy="no-referrer" alt="โลโก้ CRA MEGA FAIR 2027" class="w-8 h-8 object-contain shrink-0" />
       <div class="text-right leading-tight">
         <div class="text-xs sm:text-sm font-extrabold tracking-tight text-craNavy">CRA MEGA FAIR <span class="text-craOrange">2027</span></div>
@@ -1420,6 +1470,10 @@
       ["viewAuth", "viewForm", "viewTicket"].forEach((id) => {
         document.getElementById(id).classList.toggle("hidden", id !== viewId);
       });
+      const headerBadge = document.getElementById("headerEventBadge");
+      if (headerBadge) {
+        headerBadge.classList.toggle("hidden", viewId === "viewAuth");
+      }
       if (viewId === "viewTicket") {
         startTicketAutoPoll();
       } else {
