@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบเจ้าหน้าที่หน้างาน — CRA MEGA FAIR 2027</title>
+
+  <!-- Tailwind CSS & Fonts -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <!-- HTML5 QRCode Scanner สำหรับสแกน QR ผ่านกล้องมือถือ/แท็บเล็ต -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif'] },
+          colors: {
+            craNavy: '#0f2d6b',
+            craBlue: '#1b3d7a',
+            craOrange: '#f25c24',
+            craOrangeLight: '#ff7a45',
+            craSky: '#549fda',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body { font-family: 'Noto Sans Thai', 'Inter', sans-serif; overflow-x: hidden; }
+    div:where(.swal2-container) { font-family: 'Noto Sans Thai', sans-serif !important; }
+    div:where(.swal2-popup) { border-radius: 22px !important; }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 20px 50px -15px rgba(15, 45, 107, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .fade-in { animation: fadeIn 0.3s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .spinner {
+      width: 20px; height: 20px;
+      border: 3px solid rgba(255,255,255,0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ปรับแต่งกล่องกล้อง html5-qrcode ให้โค้งมนสวยงาม */
+    #qrReader {
+      border-radius: 1rem;
+      overflow: hidden;
+      background: #0f172a;
+    }
+    #qrReader video {
+      border-radius: 1rem;
+      object-fit: cover !important;
+    }
+
+    /* อนิเมชันหน้าต่างแจ้งเตือนลายไทยตอนสแกนสำเร็จ */
+    @keyframes thaiModalPop {
+      0% { opacity: 0; transform: scale(0.86) translateY(20px); }
+      65% { opacity: 1; transform: scale(1.02) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes thaiSpinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes thaiPulseGlow {
+      0%, 100% { opacity: 0.45; transform: scale(0.95); }
+      50% { opacity: 0.85; transform: scale(1.08); }
+    }
+    @keyframes thaiCheckDraw {
+      0% { stroke-dashoffset: 60; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes thaiPetalDrift {
+      0% { transform: translateY(-16px) translateX(0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.9; }
+      85% { opacity: 0.85; }
+      100% { transform: translateY(260px) translateX(18px) rotate(180deg); opacity: 0; }
+    }
+    @keyframes thaiShimmer {
+      0% { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+    @keyframes thaiTimerBar {
+      from { width: 100%; }
+      to { width: 0%; }
+    }
+    .thai-modal-card { animation: thaiModalPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .thai-mandala-spin { animation: thaiSpinSlow 24s linear infinite; }
+    .thai-glow-pulse { animation: thaiPulseGlow 2.6s ease-in-out infinite; }
+    .thai-check-path {
+      stroke-dasharray: 60;
+      stroke-dashoffset: 60;
+      animation: thaiCheckDraw 0.6s 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .thai-petal {
+      position: absolute;
+      top: -10px;
+      pointer-events: none;
+      animation: thaiPetalDrift linear infinite;
+    }
+    .thai-gold-shimmer {
+      background: linear-gradient(110deg, #b45309 0%, #f59e0b 30%, #fde68a 50%, #f25c24 72%, #b45309 100%);
+      background-size: 220% auto;
+      animation: thaiShimmer 3.8s linear infinite;
+    }
+    .thai-timer-fill {
+      animation: thaiTimerBar 4s linear forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800 relative flex flex-col">
+
+  <!-- ภาพพื้นหลังเต็มหน้าจอ -->
+  <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+    <img
+      id="adminBgImg"
+      referrerpolicy="no-referrer"
+      alt="พื้นหลังระบบแอดมิน CRA MEGA FAIR 2027"
+      class="w-full h-full object-cover object-center select-none"
+    />
+    <div class="absolute inset-0 bg-gradient-to-b from-craNavy/60 via-craNavy/35 to-slate-900/55"></div>
+  </div>
+
+  <!-- ==================== VIEW 1: หน้าล็อกอินด้วย PIN 4 หลัก ==================== -->
+  <section id="viewPinLogin" class="relative z-10 flex-1 flex items-center justify-center p-4 fade-in">
+    <div class="glass-card rounded-[2rem] w-full max-w-md p-6 sm:p-8 text-center space-y-6">
+
+      <!-- โลโก้และหัวข้อ -->
+      <div class="space-y-2">
+        <div class="w-16 h-16 rounded-2xl bg-white shadow-md border border-slate-100 p-2 mx-auto flex items-center justify-center">
+          <img id="loginLogoImg" referrerpolicy="no-referrer" alt="โลโก้ CRA MEGA FAIR 2027" class="w-full h-full object-contain" />
+        </div>
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-craNavy border border-blue-200 text-[11px] font-extrabold">
+            CRA MEGA FAIR 2027 • STAFF PORTAL
+          </span>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-craNavy mt-2">ระบบเจ้าหน้าที่หน้างาน</h1>
+          <p class="text-xs text-slate-500 mt-1">กรุณากรอกรหัส PIN 4 หลัก เพื่อเข้าสู่ระบบปฏิบัติงาน</p>
+        </div>
+      </div>
+
+      <!-- ป้ายแนะนำ 2 บทบาท (ใช้ Inline SVG คมชัดทุกอุปกรณ์) -->
+      <div class="grid grid-cols-2 gap-2.5 text-left">
+        <div class="p-3 rounded-2xl bg-blue-50/90 border border-blue-100 flex items-center gap-2.5">
+          <span class="w-10 h-10 rounded-xl bg-craNavy text-white flex items-center justify-center shrink-0 shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-craNavy leading-tight">Admin Check-in</div>
+            <div class="text-[10px] text-slate-500 mt-0.5">เช็คอิน & คุมโหมดงาน</div>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-orange-50/90 border border-orange-100 flex items-center gap-2.5">
+          <span class="w-10 h-10 rounded-xl bg-craOrange text-white flex items-center justify-center shrink-0 shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+              <circle cx="12" cy="13" r="3"/>
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-craOrange leading-tight">Admin Photo</div>
+            <div class="text-[10px] text-slate-500 mt-0.5">สแกนคูปองโฟโต้บูธ</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- จุดแสดงรหัส PIN 4 หลัก -->
+      <div class="flex items-center justify-center gap-3.5 py-1">
+        <div id="pinDot0" class="w-12 h-14 rounded-2xl border-2 border-slate-200 bg-slate-50 flex items-center justify-center text-2xl font-extrabold text-craNavy transition-all"></div>
+        <div id="pinDot1" class="w-12 h-14 rounded-2xl border-2 border-slate-200 bg-slate-50 flex items-center justify-center text-2xl font-extrabold text-craNavy transition-all"></div>
+        <div id="pinDot2" class="w-12 h-14 rounded-2xl border-2 border-slate-200 bg-slate-50 flex items-center justify-center text-2xl font-extrabold text-craNavy transition-all"></div>
+        <div id="pinDot3" class="w-12 h-14 rounded-2xl border-2 border-slate-200 bg-slate-50 flex items-center justify-center text-2xl font-extrabold text-craNavy transition-all"></div>
+      </div>
+
+      <!-- สถานะโหลดตอนตรวจสอบ PIN -->
+      <div id="pinLoading" class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-full bg-craNavy text-white text-xs font-bold">
+        <span class="spinner"></span>
+        <span>กำลังตรวจสอบรหัส PIN...</span>
+      </div>
+
+      <!-- แป้นตัวเลข Touch Numpad -->
+      <div id="numpadGrid" class="grid grid-cols-3 gap-2.5 max-w-[280px] mx-auto select-none">
+        <button type="button" onclick="pressPinDigit('1')" class="h-14 rounded-2xl bg-white hover:bg-slate-50 active:scale-95 border border-slate-200 shadow-sm text-xl font-extrabold text-craNavy transition">1</button>
+        <button type="button" onclick="pressPinDigit('2')" class="h-14 rounded-2xl bg-white hover:bg-slate-50 active:scale-95 border border-slate-200 shadow-sm text-xl font-extrabold text-craNavy transition">2</button>
+        <button type="button" onclick="pressPinDigit('3')" class="h-14 rounded-2xl bg-white hover:bg-slate-50 active:scale-95 border border-slate-200 shadow-sm text-xl font-extrabold text-craNavy transition">3</button>
+        <button type="button" onclick="pressPinDigit('4')" class="h-14 rounded-2xl bg-white hover:bg-slate-50 active:scale-95 border border-slate-200 shadow-sm text-xl font-extrabold text-craNavy transition">4</button>
+        <button type="button" onclick="pressPinDigit('5')" class="h-14 rounded-2xl bg-white hover:bg-slate-50 active:scale-95 border border-slate-200 shadow-sm text-xl font-extrabold text-craNavy transition">5</button>
+        <button type="button" onclick="pressPinDigit('6')" class="h-14 rounded-2xl bg-white hover:bg-slate-50 active:scale-95 border border-slate-200 shadow-sm text-xl font-extrabold text-craNavy transition">6</button>
+        <button type="button" onclick="pressPinDigit('7')" class="h-14 rounded-2xl bg-white hover:bg-slate-50 active:scale-95 border border-slate-200 shadow-sm text-xl font-extrabold text-craNavy transition">7</button>
+        <button type="button" onclick="pressPinDigit('8')" class="h-14 rounded-2xl bg-white hover:bg-slate-50 active:scale-95 border border-slate-200 shadow-sm text-xl font-extrabold text-craNavy transition">8</button>
+        <button type="button" onclick="pressPinDigit('9')" class="h-14 rounded-2xl bg-white hover:bg-slate-50 active:scale-95 border border-slate-200 shadow-sm text-xl font-extrabold text-craNavy transition">9</button>
+        <button type="button" onclick="clearPin()" class="h-14 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xs font-extrabold text-slate-600 transition">ล้าง</button>
+        <button type="button" onclick="pressPinDigit('0')" class="h-14 rounded-2xl bg-white hover:bg-slate-50 active:scale-95 border border-slate-200 shadow-sm text-xl font-extrabold text-craNavy transition">0</button>
+        <button type="button" onclick="backspacePin()" aria-label="ลบตัวเลข" class="h-14 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 flex items-center justify-center text-slate-600 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.172a2 2 0 00-1.414.586L3 12z"/></svg>
+        </button>
+      </div>
+
+      <div class="pt-1">
+        <a href="index.html" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-craNavy transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          <span>กลับหน้าหลัก CRA MEGA FAIR 2027</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 2: หน้าปฏิบัติงาน ADMIN ==================== -->
+  <div id="viewAdminApp" class="hidden relative z-10 flex-1 flex flex-col fade-in">
+
+    <!-- แถบหัวบน (เปลี่ยนสีอัตโนมัติตาม Role: น้ำเงิน = Check-in / ส้ม = Photobooth) -->
+    <header id="adminTopBar" class="sticky top-0 z-30 bg-craNavy text-white shadow-lg border-b border-white/15">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="roleHeaderIcon" class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0"></div>
+          <div class="min-w-0">
+            <div id="roleHeaderTitle" class="text-sm sm:text-base font-extrabold truncate">Admin Check-in</div>
+            <div class="text-[11px] text-white/80 truncate">CRA MEGA FAIR 2027 • Privacy Mode (แสดงเฉพาะ ID / ชื่อ / ประเภท)</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- ปุ่มเปิด-ปิดเสียงแจ้งเตือน -->
+          <button type="button" id="btnToggleSound" onclick="toggleSound()" title="เปิด/ปิดเสียงแจ้งเตือน" class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 transition">
+            <svg id="iconSoundOn" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+            <svg id="iconSoundOff" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+          </button>
+
+          <!-- ปุ่มรีเฟรชข้อมูล -->
+          <button type="button" onclick="loadDashboard()" title="รีเฟรชยอดล่าสุด" class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          </button>
+
+          <!-- ปุ่มออกจากระบบ -->
+          <button type="button" onclick="logoutAdmin()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-red-500/80 border border-white/20 text-xs font-bold transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            <span class="hidden sm:inline">ออก</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl w-full mx-auto px-4 py-5 space-y-5 flex-1">
+
+      <!-- แถบสถิติ KPI สด -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="glass-card rounded-2xl p-4 flex items-center gap-3">
+          <span class="w-11 h-11 rounded-xl bg-blue-50 text-craNavy flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </span>
+          <div>
+            <div class="text-[11px] font-bold text-slate-500">ลงทะเบียนทั้งหมด</div>
+            <div id="kpiTotal" class="text-2xl font-extrabold text-craNavy tabular-nums">0</div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 flex items-center gap-3">
+          <span class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </span>
+          <div>
+            <div class="text-[11px] font-bold text-slate-500">เช็คอินเข้างานแล้ว</div>
+            <div id="kpiCheckedIn" class="text-2xl font-extrabold text-emerald-600 tabular-nums">0</div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 flex items-center gap-3">
+          <span class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
+          </span>
+          <div>
+            <div class="text-[11px] font-bold text-slate-500">คูปอง Photo พร้อมใช้</div>
+            <div id="kpiPhotoReady" class="text-2xl font-extrabold text-amber-600 tabular-nums">0</div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 flex items-center gap-3">
+          <span class="w-11 h-11 rounded-xl bg-orange-50 text-craOrange flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
+          </span>
+          <div>
+            <div class="text-[11px] font-bold text-slate-500">ใช้สิทธิ์ Photo แล้ว</div>
+            <div id="kpiPhotoUsed" class="text-2xl font-extrabold text-craOrange tabular-nums">0</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- แผงควบคุมโหมดลงทะเบียน (เฉพาะ Admin Check-in PIN 2027 เท่านั้น) -->
+      <section id="modeControlPanel" class="hidden glass-card rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-blue-50 text-craNavy flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+            </span>
+            <div>
+              <div class="text-xs sm:text-sm font-extrabold text-craNavy">ควบคุมโหมดการลงทะเบียนหน้าเว็บ (register.html)</div>
+              <div class="text-[11px] text-slate-500">
+                โหมดที่มีผลปัจจุบัน: <strong id="effectiveModeText" class="text-craOrange">-</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-mode="AUTO" onclick="changeRegMode('AUTO')" class="mode-btn px-3.5 py-2 rounded-xl text-xs font-extrabold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">
+              AUTO (ตามวันงาน)
+            </button>
+            <button type="button" data-mode="PRE_REGISTER" onclick="changeRegMode('PRE_REGISTER')" class="mode-btn px-3.5 py-2 rounded-xl text-xs font-extrabold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">
+              บังคับ Pre-Register
+            </button>
+            <button type="button" data-mode="WALKIN" onclick="changeRegMode('WALKIN')" class="mode-btn px-3.5 py-2 rounded-xl text-xs font-extrabold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">
+              บังคับ Walk-in หน้างาน
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- โซนหลัก: สแกน QR Code + กรอกรหัส 4 หลัก + ค้นหาชื่อ -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- ฝั่งซ้าย: กล้องสแกน QR + กรอกรหัส 4 หลัก -->
+        <div class="lg:col-span-6 glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="scannerTitleIcon" class="w-9 h-9 rounded-xl bg-blue-50 text-craNavy flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+              </span>
+              <div>
+                <h2 id="scannerHeading" class="text-base font-extrabold text-craNavy">สแกน QR Code เช็คอิน</h2>
+                <p id="scannerSubHeading" class="text-[11px] text-slate-500">ส่องกล้องไปที่ QR Code บัตรเข้างานของผู้เข้าร่วม</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btnToggleCamera" onclick="toggleCamera()" class="px-3.5 py-2 rounded-xl bg-craNavy hover:bg-blue-900 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
+                <span id="btnCameraText">เปิดกล้องสแกน</span>
+              </button>
+              <button type="button" id="btnSwitchCamera" onclick="switchCameraFacing()" class="hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="สลับกล้องหน้า/หลัง">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- พื้นที่กล้องสแกน QR -->
+          <div class="relative">
+            <div id="qrReader" class="w-full min-h-[220px] flex items-center justify-center">
+              <div id="cameraPlaceholder" class="text-center p-6 text-slate-400 space-y-2">
+                <svg class="w-12 h-12 mx-auto text-slate-500/70" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+                <div class="text-xs font-semibold text-slate-300">กดปุ่ม "เปิดกล้องสแกน" ด้านบน หรือกรอกรหัส 4 หลักด้านล่าง</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ช่องกรอกรหัส 4 หลัก (พิมพ์แค่เลข 4 หลัก หรือใช้เครื่องยิงสแกน USB) -->
+          <form onsubmit="handleManualCodeSubmit(event)" class="pt-2 border-t border-slate-100 space-y-2">
+            <label for="manualCodeInput" class="block text-xs font-extrabold text-slate-700">
+              กรอกรหัส 4 หลักด้วยตนเอง หรือใช้เครื่องยิงสแกน (กด Enter ทันที)
+            </label>
+            <div class="flex items-stretch gap-2">
+              <div class="flex-1 flex items-center bg-slate-50 border-2 border-slate-200 focus-within:border-craOrange focus-within:bg-white rounded-2xl overflow-hidden transition">
+                <span id="manualPrefixBadge" class="px-3.5 py-3 bg-slate-200/80 text-craNavy font-extrabold text-sm tracking-wider select-none shrink-0">MF27-</span>
+                <input
+                  type="text"
+                  id="manualCodeInput"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  placeholder="0001"
+                  oninput="handleManualDigitsInput(this)"
+                  class="w-full px-3.5 py-3 bg-transparent text-base font-extrabold tracking-[0.25em] text-craNavy placeholder:text-slate-400 placeholder:tracking-normal focus:outline-none"
+                />
+              </div>
+              <button type="submit" id="btnManualSubmit" class="px-5 py-3 rounded-2xl bg-craOrange hover:bg-orange-600 text-white text-sm font-extrabold shadow-sm transition active:scale-95 shrink-0">
+                ยืนยัน
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-400">พิมพ์เฉพาะเลขท้าย 4 หลัก เช่น <strong>0001</strong> (หรือพิมพ์สั้นๆ เช่น <strong>12</strong> ระบบจะเติม 0 นำหน้าให้)</p>
+          </form>
+        </div>
+
+        <!-- ฝั่งขวา: ผลลัพธ์การสแกนล่าสุด + ค้นหาผู้ลงทะเบียน -->
+        <div class="lg:col-span-6 space-y-5">
+
+          <!-- การ์ดผลลัพธ์การสแกนล่าสุด (แสดงเฉพาะ ID, ชื่อ, ประเภท) -->
+          <div id="scanResultCard" class="glass-card rounded-3xl p-5 sm:p-6 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-craNavy">ผลการทำรายการล่าสุด</h3>
+              <span id="scanResultBadge" class="px-3 py-1 rounded-full bg-slate-100 text-slate-500 text-[11px] font-extrabold">รอรับข้อมูล</span>
+            </div>
+            <div id="scanResultBody" class="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/70 p-5 text-center text-xs text-slate-400">
+              เมื่อสแกน QR Code หรือกรอกรหัส 4 หลัก ข้อมูลผู้เข้าร่วมงานจะแสดงที่นี่
+            </div>
+          </div>
+
+          <!-- กล่องค้นหาผู้ลงทะเบียนด้วย ID หรือ ชื่อ-นามสกุล -->
+          <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-3">
+            <h3 class="text-sm font-extrabold text-craNavy">ค้นหาผู้ลงทะเบียน (กรณีไม่มี QR Code)</h3>
+            <form onsubmit="handleSearchSubmit(event)" class="flex gap-2">
+              <input
+                type="text"
+                id="searchInput"
+                placeholder="ค้นหาด้วย รหัส (เช่น 0001) หรือ ชื่อ-นามสกุล..."
+                class="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-craNavy focus:bg-white text-xs sm:text-sm focus:outline-none transition"
+              />
+              <button type="submit" id="btnSearch" class="px-4 py-2.5 rounded-xl bg-craNavy hover:bg-blue-900 text-white text-xs font-extrabold shadow-sm transition shrink-0">
+                ค้นหา
+              </button>
+            </form>
+            <div id="searchResults" class="space-y-2 max-h-[300px] overflow-y-auto"></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ตารางรายชื่อผู้ลงทะเบียนล่าสุด 25 คน (แสดงเฉพาะ ID, ชื่อ, ประเภท และสถานะ) -->
+      <section class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-extrabold text-craNavy">รายการผู้ลงทะเบียนล่าสุด (25 ลำดับล่าสุด)</h3>
+            <p class="text-[11px] text-slate-500">แสดงเฉพาะรหัส ชื่อ-นามสกุล และประเภทผู้ลงทะเบียน เพื่อคุ้มครองข้อมูลส่วนบุคคล</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-xs font-bold">
+            <button type="button" data-filter="ALL" onclick="setTableFilter('ALL')" class="tbl-filter px-3 py-1.5 rounded-xl bg-craNavy text-white">ทั้งหมด</button>
+            <button type="button" data-filter="PENDING" onclick="setTableFilter('PENDING')" class="tbl-filter px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">รอเช็คอิน</button>
+            <button type="button" data-filter="CHECKED_IN" onclick="setTableFilter('CHECKED_IN')" class="tbl-filter px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">เช็คอินแล้ว</button>
+            <button type="button" data-filter="PHOTO_USED" onclick="setTableFilter('PHOTO_USED')" class="tbl-filter px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">ใช้ Photo แล้ว</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[640px]">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">
+                <th class="py-3 px-3">รหัส / รูปแบบ</th>
+                <th class="py-3 px-3">ชื่อ-นามสกุล & ประเภท</th>
+                <th class="py-3 px-3 text-center">สถานะเช็คอิน</th>
+                <th class="py-3 px-3 text-center">คูปอง Photobooth</th>
+                <th class="py-3 px-3 text-right">จัดการด่วน</th>
+              </tr>
+            </thead>
+            <tbody id="recentTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+              <tr>
+                <td colspan="5" class="py-8 text-center text-slate-400">กำลังโหลดรายการล่าสุด...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: แจ้งเตือนยืนยันสำเร็จกราฟิกไทย (แสดงทั้งฝั่ง Admin) ==================== -->
+  <div id="adminThaiModal" onclick="closeAdminThaiModal()" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-craNavy/65 backdrop-blur-md cursor-pointer">
+    <div onclick="event.stopPropagation()" class="thai-modal-card relative w-full max-w-md rounded-[2rem] bg-gradient-to-b from-[#fffdf8] via-white to-[#fff7ed] border-2 border-amber-300/80 shadow-[0_30px_70px_-15px_rgba(15,45,107,0.55)] overflow-hidden text-center">
+
+      <div class="h-2 w-full thai-gold-shimmer"></div>
+      <div id="adminThaiPetalLayer" class="absolute inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+      <!-- ลายประจำยามมุมการ์ด 4 มุม -->
+      <svg viewBox="0 0 64 64" class="w-12 h-12 absolute top-3 left-3 text-amber-500/45 pointer-events-none" fill="none" aria-hidden="true">
+        <path d="M6 6 C22 6 34 12 44 22 C30 22 22 30 22 44 C12 34 6 22 6 6 Z" stroke="currentColor" stroke-width="2" fill="currentColor" fill-opacity="0.14"/>
+        <circle cx="15" cy="15" r="2.2" fill="currentColor"/>
+      </svg>
+      <svg viewBox="0 0 64 64" class="w-12 h-12 absolute top-3 right-3 text-amber-500/45 pointer-events-none transform -scale-x-100" fill="none" aria-hidden="true">
+        <path d="M6 6 C22 6 34 12 44 22 C30 22 22 30 22 44 C12 34 6 22 6 6 Z" stroke="currentColor" stroke-width="2" fill="currentColor" fill-opacity="0.14"/>
+        <circle cx="15" cy="15" r="2.2" fill="currentColor"/>
+      </svg>
+
+      <div class="relative z-10 px-6 pt-7 pb-6 space-y-4">
+        <!-- ดอกบัวหมุน + เหรียญเครื่องหมายถูก -->
+        <div class="relative w-28 h-28 mx-auto flex items-center justify-center">
+          <div class="thai-glow-pulse absolute inset-2 rounded-full bg-gradient-to-tr from-amber-300/60 via-orange-200/50 to-yellow-200/60 blur-md"></div>
+          <svg viewBox="0 0 160 160" class="thai-mandala-spin absolute inset-0 w-full h-full text-amber-500" fill="none" aria-hidden="true">
+            <g transform="translate(80,80)">
+              <circle r="66" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 5" opacity="0.7"/>
+              <g fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.4">
+                <path d="M0 -74 C7 -60 10 -50 0 -42 C-10 -50 -7 -60 0 -74 Z"/>
+                <path d="M0 -74 C7 -60 10 -50 0 -42 C-10 -50 -7 -60 0 -74 Z" transform="rotate(45)"/>
+                <path d="M0 -74 C7 -60 10 -50 0 -42 C-10 -50 -7 -60 0 -74 Z" transform="rotate(90)"/>
+                <path d="M0 -74 C7 -60 10 -50 0 -42 C-10 -50 -7 -60 0 -74 Z" transform="rotate(135)"/>
+                <path d="M0 -74 C7 -60 10 -50 0 -42 C-10 -50 -7 -60 0 -74 Z" transform="rotate(180)"/>
+                <path d="M0 -74 C7 -60 10 -50 0 -42 C-10 -50 -7 -60 0 -74 Z" transform="rotate(225)"/>
+                <path d="M0 -74 C7 -60 10 -50 0 -42 C-10 -50 -7 -60 0 -74 Z" transform="rotate(270)"/>
+                <path d="M0 -74 C7 -60 10 -50 0 -42 C-10 -50 -7 -60 0 -74 Z" transform="rotate(315)"/>
+              </g>
+            </g>
+          </svg>
+          <div id="adminThaiMedallion" class="relative w-18 h-18 w-[72px] h-[72px] rounded-full bg-gradient-to-br from-craNavy via-craBlue to-[#1d4ed8] border-[3px] border-amber-300 shadow-lg flex items-center justify-center">
+            <svg viewBox="0 0 48 48" class="w-10 h-10" fill="none" aria-hidden="true">
+              <path id="adminThaiCheckPath" class="thai-check-path" d="M12 24.5 L20.5 33 L36.5 16" stroke="#fde68a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <p class="text-[11px] font-extrabold tracking-widest uppercase text-craOrange">CRA MEGA FAIR 2027</p>
+          <h3 id="adminThaiTitle" class="text-2xl font-extrabold text-craNavy leading-tight">ยืนยันสำเร็จ!</h3>
+          <p id="adminThaiWish" class="text-base font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-craOrange to-amber-600">ขอให้วันนี้เป็นวันที่ดี</p>
+        </div>
+
+        <!-- กล่องข้อมูลผู้เข้าร่วม (แสดงเฉพาะ ID, ชื่อ, ประเภท) -->
+        <div class="rounded-2xl p-[1.5px] bg-gradient-to-r from-amber-300 via-craOrange to-amber-300">
+          <div class="rounded-[14px] bg-white/95 px-4 py-3 space-y-1">
+            <div id="adminThaiUserName" class="text-base font-extrabold text-craNavy truncate">-</div>
+            <div id="adminThaiUserType" class="text-xs font-semibold text-slate-600 truncate">-</div>
+            <div class="pt-1">
+              <span id="adminThaiUserId" class="inline-block px-3 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-xs font-extrabold text-craOrange tracking-wider tabular-nums">MF27-0000</span>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" onclick="closeAdminThaiModal()" class="w-full py-3 rounded-2xl bg-craNavy hover:bg-blue-900 text-white text-sm font-extrabold shadow-md transition active:scale-95">
+          ตกลง (สแกนรายการถัดไป)
+        </button>
+      </div>
+
+      <!-- แถบเวลานับถอยหลังปิดอัตโนมัติ 4 วินาที -->
+      <div class="h-1.5 w-full bg-slate-200 overflow-hidden">
+        <div id="adminThaiTimerBar" class="h-full bg-gradient-to-r from-craNavy via-amber-400 to-craOrange thai-timer-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== การตั้งค่าหลัก ====================
+    const CONFIG = {
+      API_URL: "https://script.google.com/macros/s/AKfycbwjqbJ0xQWkS_t1GJ6buWgC7iqVF747_XmCfqF-cKy3wWP2hr_8z3Gbl45_JJKEFG4J/exec",
+      BG_FILE_ID: "1BmsoyJwEkzmW9q8nhcyKbCoirNLg0MVm",
+      LOGO_FILE_ID: "18Rd9JILtkbSnJODTAXEKXh-g52xU7CjB"
+    };
+
+    // ==================== ตัวแปรสถานะ ====================
+    function safeStorageGet(key) {
+      try { return sessionStorage.getItem(key) || ""; } catch (e) { return ""; }
+    }
+    function safeStorageSet(key, val) {
+      try { sessionStorage.setItem(key, val); } catch (e) {}
+    }
+    function safeStorageRemove(key) {
+      try { sessionStorage.removeItem(key); } catch (e) {}
+    }
+
+    let pinBuffer = "";
+    let activePin = safeStorageGet("cra27_admin_pin");
+    let activeRole = safeStorageGet("cra27_admin_role"); // "checkin" | "photo"
+    let soundEnabled = true;
+    let recentUsers = [];
+    let currentTableFilter = "ALL";
+
+    // ตัวแปรกล้องสแกน QR
+    let html5QrCode = null;
+    let isCameraRunning = false;
+    let cameraFacingMode = "environment"; // "environment" | "user"
+    let lastScannedCode = "";
+    let lastScannedTime = 0;
+    let isProcessingCode = false;
+    let adminModalAutoCloseTimer = null;
+
+    const esc = (s) => String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
+    // แสดงเฉพาะประเภทผู้ลงทะเบียน (ไม่เปิดเผยอีเมล เบอร์โทร รหัสนักศึกษา หรือสถานที่ทำงาน)
+    function formatPublicUserType(u) {
+      if (!u) return "-";
+      const parts = [u.userType];
+      if (u.craType) parts.push(u.craType);
+      return parts.filter(Boolean).join(" • ") || "-";
+    }
+
+    // โหลดรูปภาพจาก Google Drive พร้อม Fallback
+    function loadDriveImageWithFallback(imgEl, fileId) {
+      if (!imgEl || !fileId) return;
+      const urls = [
+        `https://lh3.googleusercontent.com/d/${fileId}=s0`,
+        `https://drive.google.com/thumbnail?id=${fileId}&sz=w2000`,
+        `https://drive.google.com/uc?export=view&id=${fileId}`
+      ];
+      let idx = 0;
+      const next = () => {
+        if (idx < urls.length) imgEl.src = urls[idx++];
+        else imgEl.onerror = null;
+      };
+      imgEl.addEventListener("error", next);
+      next();
+    }
+
+    // ==================== 1. API & Sound ====================
+    async function callAPI(action, payload = {}) {
+      try {
+        const res = await fetch(CONFIG.API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action, payload })
+        });
+        return await res.json();
+      } catch (err) {
+        console.error("API Error:", err);
+        return { ok: false, status: "error", message: "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่" };
+      }
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const beep = (freq, start, dur, wave = "sine") => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, now + start);
+          gain.gain.setValueAtTime(0.2, now + start);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + start);
+          osc.stop(now + start + dur);
+        };
+
+        if (type === "success") {
+          beep(784, 0, 0.12);
+          beep(1046, 0.11, 0.22);
+        } else if (type === "warning") {
+          beep(520, 0, 0.14, "triangle");
+          beep(440, 0.15, 0.18, "triangle");
+        } else {
+          beep(260, 0, 0.28, "sawtooth");
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("iconSoundOn").classList.toggle("hidden", !soundEnabled);
+      document.getElementById("iconSoundOff").classList.toggle("hidden", soundEnabled);
+    }
+
+    // ==================== 2. PIN LOGIN ====================
+    function renderPinDots() {
+      for (let i = 0; i < 4; i++) {
+        const dot = document.getElementById("pinDot" + i);
+        if (!dot) continue;
+        if (i < pinBuffer.length) {
+          dot.textContent = "●";
+          dot.className = "w-12 h-14 rounded-2xl border-2 border-craOrange bg-orange-50 flex items-center justify-center text-2xl font-extrabold text-craOrange transition-all scale-105";
+        } else {
+          dot.textContent = "";
+          dot.className = "w-12 h-14 rounded-2xl border-2 border-slate-200 bg-slate-50 flex items-center justify-center text-2xl font-extrabold text-craNavy transition-all";
+        }
+      }
+    }
+
+    function pressPinDigit(d) {
+      if (pinBuffer.length >= 4) return;
+      pinBuffer += d;
+      renderPinDots();
+      if (pinBuffer.length === 4) {
+        verifyAndEnterAdmin(pinBuffer);
+      }
+    }
+
+    function backspacePin() {
+      if (pinBuffer.length === 0) return;
+      pinBuffer = pinBuffer.slice(0, -1);
+      renderPinDots();
+    }
+
+    function clearPin() {
+      pinBuffer = "";
+      renderPinDots();
+    }
+
+    async function verifyAndEnterAdmin(pin) {
+      document.getElementById("pinLoading").classList.remove("hidden");
+      document.getElementById("numpadGrid").classList.add("opacity-50", "pointer-events-none");
+
+      const res = await callAPI("verifyPin", { pin });
+
+      document.getElementById("pinLoading").classList.add("hidden");
+      document.getElementById("numpadGrid").classList.remove("opacity-50", "pointer-events-none");
+
+      if (res && res.ok) {
+        activePin = pin;
+        activeRole = res.role;
+        safeStorageSet("cra27_admin_pin", activePin);
+        safeStorageSet("cra27_admin_role", activeRole);
+        playSound("success");
+        enterAdminWorkspace();
+      } else {
+        playSound("error");
+        clearPin();
+        Swal.fire({
+          icon: "error",
+          title: "รหัส PIN ไม่ถูกต้อง",
+          text: (res && res.message) || "กรุณาตรวจสอบรหัส PIN 4 หลักอีกครั้ง",
+          confirmButtonColor: "#0f2d6b"
+        });
+      }
+    }
+
+    function enterAdminWorkspace() {
+      document.getElementById("viewPinLogin").classList.add("hidden");
+      document.getElementById("viewAdminApp").classList.remove("hidden");
+
+      const topBar = document.getElementById("adminTopBar");
+      const roleIcon = document.getElementById("roleHeaderIcon");
+      const roleTitle = document.getElementById("roleHeaderTitle");
+      const modePanel = document.getElementById("modeControlPanel");
+      const scanHeading = document.getElementById("scannerHeading");
+      const scanSub = document.getElementById("scannerSubHeading");
+      const prefixBadge = document.getElementById("manualPrefixBadge");
+      const scanTitleIcon = document.getElementById("scannerTitleIcon");
+
+      if (activeRole === "photo") {
+        topBar.className = "sticky top-0 z-30 bg-gradient-to-r from-craOrange to-orange-600 text-white shadow-lg border-b border-white/15";
+        roleTitle.textContent = "Admin Photobooth (สแกนตัดสิทธิ์คูปอง)";
+        roleIcon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>`;
+        modePanel.classList.add("hidden");
+        scanHeading.textContent = "สแกน QR คูปอง Photobooth";
+        scanSub.textContent = "ส่องกล้องไปที่ QR คูปองสีส้ม (PB-MF27-XXXX) เพื่อตัดสิทธิ์ถ่ายภาพ";
+        prefixBadge.textContent = "PB-MF27-";
+        prefixBadge.className = "px-3.5 py-3 bg-orange-100 text-craOrange font-extrabold text-sm tracking-wider select-none shrink-0";
+        scanTitleIcon.className = "w-9 h-9 rounded-xl bg-orange-50 text-craOrange flex items-center justify-center shrink-0";
+      } else {
+        topBar.className = "sticky top-0 z-30 bg-craNavy text-white shadow-lg border-b border-white/15";
+        roleTitle.textContent = "Admin Check-in (จุดลงทะเบียนหน้างาน)";
+        roleIcon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+        modePanel.classList.remove("hidden");
+        scanHeading.textContent = "สแกน QR Code เช็คอินหน้างาน";
+        scanSub.textContent = "ส่องกล้องไปที่ QR บัตรเข้างาน (MF27-XXXX) เพื่อเช็คอินและปลดล็อกคูปอง";
+        prefixBadge.textContent = "MF27-";
+        prefixBadge.className = "px-3.5 py-3 bg-blue-100/80 text-craNavy font-extrabold text-sm tracking-wider select-none shrink-0";
+        scanTitleIcon.className = "w-9 h-9 rounded-xl bg-blue-50 text-craNavy flex items-center justify-center shrink-0";
+      }
+
+      loadDashboard();
+    }
+
+    function logoutAdmin() {
+      stopCamera();
+      safeStorageRemove("cra27_admin_pin");
+      safeStorageRemove("cra27_admin_role");
+      activePin = "";
+      activeRole = "";
+      clearPin();
+      document.getElementById("viewAdminApp").classList.add("hidden");
+      document.getElementById("viewPinLogin").classList.remove("hidden");
+    }
+
+    // รองรับคีย์บอร์ดตอนอยู่หน้า PIN
+    document.addEventListener("keydown", (e) => {
+      if (document.getElementById("viewPinLogin").classList.contains("hidden")) return;
+      if (/^[0-9]$/.test(e.key)) pressPinDigit(e.key);
+      else if (e.key === "Backspace") backspacePin();
+      else if (e.key === "Escape") clearPin();
+    });
+
+    // ==================== 3. DASHBOARD & MODE CONTROL ====================
+    async function loadDashboard() {
+      if (!activePin) return;
+      const res = await callAPI("getDashboard", { pin: activePin });
+      if (!res || !res.ok) {
+        Swal.fire({ icon: "error", title: "โหลดข้อมูลไม่สำเร็จ", text: (res && res.message) || "กรุณาลองใหม่", confirmButtonColor: "#0f2d6b" });
+        return;
+      }
+
+      const st = res.stats || {};
+      document.getElementById("kpiTotal").textContent = (st.total || 0).toLocaleString("th-TH");
+      document.getElementById("kpiCheckedIn").textContent = (st.checkedIn || 0).toLocaleString("th-TH");
+      document.getElementById("kpiPhotoReady").textContent = (st.photoReady || 0).toLocaleString("th-TH");
+      document.getElementById("kpiPhotoUsed").textContent = (st.photoUsed || 0).toLocaleString("th-TH");
+
+      updateModeButtonsUI(res.modeSetting || "AUTO", res.effectiveMode || "Pre-Register");
+
+      recentUsers = res.recent || [];
+      renderRecentTable();
+    }
+
+    function updateModeButtonsUI(modeSetting, effectiveMode) {
+      const effEl = document.getElementById("effectiveModeText");
+      if (effEl) {
+        effEl.textContent = effectiveMode === "Walk-in" ? "Walk-in หน้างาน (เช็คอินอัตโนมัติ)" : "Pre-Register (ลงทะเบียนล่วงหน้า)";
+      }
+      document.querySelectorAll(".mode-btn").forEach((btn) => {
+        const m = btn.getAttribute("data-mode");
+        if (m === modeSetting) {
+          btn.className = "mode-btn px-3.5 py-2 rounded-xl text-xs font-extrabold border border-craNavy bg-craNavy text-white shadow-sm transition";
+        } else {
+          btn.className = "mode-btn px-3.5 py-2 rounded-xl text-xs font-extrabold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition";
+        }
+      });
+    }
+
+    async function changeRegMode(newMode) {
+      const res = await callAPI("updateMode", { pin: activePin, mode: newMode });
+      if (res && res.ok) {
+        updateModeButtonsUI(res.modeSetting, res.effectiveMode);
+        Swal.fire({
+          toast: true,
+          position: "top-end",
+          icon: "success",
+          title: res.message || "อัปเดตโหมดเรียบร้อย",
+          showConfirmButton: false,
+          timer: 2200
+        });
+      } else {
+        Swal.fire({ icon: "error", title: "เปลี่ยนโหมดไม่สำเร็จ", text: (res && res.message) || "", confirmButtonColor: "#0f2d6b" });
+      }
+    }
+
+    // ==================== 4. QR CAMERA SCANNER ====================
+    async function toggleCamera() {
+      if (isCameraRunning) {
+        await stopCamera();
+      } else {
+        await startCamera();
+      }
+    }
+
+    async function startCamera() {
+      if (typeof Html5Qrcode === "undefined") {
+        Swal.fire({ icon: "error", title: "ไม่พบโมดูลกล้อง", text: "กรุณารีเฟรชหน้าเว็บหรือใช้ช่องกรอกรหัส 4 หลักแทน", confirmButtonColor: "#0f2d6b" });
+        return;
+      }
+
+      const placeholder = document.getElementById("cameraPlaceholder");
+      if (placeholder) placeholder.classList.add("hidden");
+
+      try {
+        if (!html5QrCode) {
+          html5QrCode = new Html5Qrcode("qrReader");
+        }
+        await html5QrCode.start(
+          { facingMode: cameraFacingMode },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          onQrDecoded,
+          () => {}
+        );
+        isCameraRunning = true;
+        document.getElementById("btnCameraText").textContent = "ปิดกล้อง";
+        document.getElementById("btnToggleCamera").classList.replace("bg-craNavy", "bg-red-600");
+        document.getElementById("btnToggleCamera").classList.replace("hover:bg-blue-900", "hover:bg-red-700");
+        document.getElementById("btnSwitchCamera").classList.remove("hidden");
+      } catch (err) {
+        console.error("Camera error:", err);
+        if (placeholder) placeholder.classList.remove("hidden");
+        Swal.fire({
+          icon: "warning",
+          title: "ไม่สามารถเปิดกล้องได้",
+          text: "กรุณาอนุญาตสิทธิ์การใช้กล้องในเบราว์เซอร์ (ต้องเปิดผ่าน HTTPS) หรือกรอกรหัส 4 หลักด้านล่าง",
+          confirmButtonColor: "#0f2d6b"
+        });
+      }
+    }
+
+    async function stopCamera() {
+      if (html5QrCode && isCameraRunning) {
+        try {
+          await html5QrCode.stop();
+        } catch (e) {}
+      }
+      isCameraRunning = false;
+      document.getElementById("btnCameraText").textContent = "เปิดกล้องสแกน";
+      document.getElementById("btnToggleCamera").classList.replace("bg-red-600", "bg-craNavy");
+      document.getElementById("btnToggleCamera").classList.replace("hover:bg-red-700", "hover:bg-blue-900");
+      document.getElementById("btnSwitchCamera").classList.add("hidden");
+
+      const qrEl = document.getElementById("qrReader");
+      if (qrEl && !document.getElementById("cameraPlaceholder")) {
+        qrEl.innerHTML = `<div id="cameraPlaceholder" class="text-center p-6 text-slate-400 space-y-2"><div class="text-xs font-semibold text-slate-300">กดปุ่ม "เปิดกล้องสแกน" ด้านบน หรือกรอกรหัส 4 หลักด้านล่าง</div></div>`;
+      } else if (document.getElementById("cameraPlaceholder")) {
+        document.getElementById("cameraPlaceholder").classList.remove("hidden");
+      }
+    }
+
+    async function switchCameraFacing() {
+      cameraFacingMode = cameraFacingMode === "environment" ? "user" : "environment";
+      if (isCameraRunning) {
+        await stopCamera();
+        await startCamera();
+      }
+    }
+
+    function onQrDecoded(decodedText) {
+      const code = String(decodedText || "").trim().toUpperCase();
+      if (!code) return;
+      const now = Date.now();
+      if (code === lastScannedCode && now - lastScannedTime < 3000) return;
+      lastScannedCode = code;
+      lastScannedTime = now;
+      processCodeAction(code);
+    }
+
+    // ==================== 5. กรอกรหัส 4 หลัก & เครื่องยิง USB ====================
+    function handleManualDigitsInput(input) {
+      // รองรับทั้งพิมพ์เลข 4 หลักตรงๆ และกรณีเครื่องยิง USB ยิงรหัสเต็มเช่น MF27-0001 หรือ PB-MF27-0001
+      const raw = input.value.toUpperCase();
+      const fullMatch = raw.match(/MF27-(\d{1,4})/);
+      if (fullMatch) {
+        input.value = fullMatch[1].slice(0, 4);
+      } else {
+        input.value = raw.replace(/\D/g, "").slice(0, 4);
+      }
+    }
+
+    function handleManualCodeSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("manualCodeInput");
+      const digits = input.value.replace(/\D/g, "");
+      if (!digits) {
+        Swal.fire({ icon: "warning", title: "กรุณากรอกรหัส 4 หลัก", text: "เช่น 0001", confirmButtonColor: "#f25c24" });
+        return;
+      }
+      const padded = digits.padStart(4, "0");
+      const fullCode = (activeRole === "photo" ? "PB-MF27-" : "MF27-") + padded;
+      input.value = "";
+      processCodeAction(fullCode);
+    }
+
+    // ประมวลผลเช็คอิน หรือ ตัดสิทธิ์คูปอง Photobooth
+    async function processCodeAction(code) {
+      if (isProcessingCode) return;
+      isProcessingCode = true;
+
+      const badge = document.getElementById("scanResultBadge");
+      const body = document.getElementById("scanResultBody");
+      badge.textContent = "กำลังตรวจสอบ...";
+      badge.className = "px-3 py-1 rounded-full bg-blue-100 text-craNavy text-[11px] font-extrabold";
+      body.innerHTML = `<div class="py-4 flex items-center justify-center gap-2 text-xs font-bold text-craNavy"><span class="spinner !border-craNavy/20 !border-t-craNavy"></span> กำลังประมวลผลรหัส ${esc(code)}...</div>`;
+
+      const action = activeRole === "photo" ? "redeemPhotoCoupon" : "checkInUser";
+      const res = await callAPI(action, { pin: activePin, code: code });
+
+      isProcessingCode = false;
+
+      if (res && res.ok && res.status === "success") {
+        playSound("success");
+        renderScanResult("success", res.message, res.user);
+        showAdminThaiModal(res.user, activeRole);
+        loadDashboard();
+      } else if (res && (res.status === "already_checked_in" || res.status === "already_used" || res.status === "not_checked_in")) {
+        playSound("warning");
+        renderScanResult("warning", res.message, res.user);
+      } else {
+        playSound("error");
+        renderScanResult("error", (res && res.message) || "ไม่พบข้อมูลผู้ลงทะเบียน", res && res.user);
+      }
+    }
+
+    // แสดงผลลัพธ์การสแกนล่าสุด (เฉพาะ ID, ชื่อ, ประเภท และสถานะ)
+    function renderScanResult(level, message, u) {
+      const badge = document.getElementById("scanResultBadge");
+      const body = document.getElementById("scanResultBody");
+
+      const styles = {
+        success: { badgeCls: "bg-emerald-100 text-emerald-700", badgeTxt: "✓ สำเร็จ", boxCls: "border-emerald-300 bg-emerald-50/70" },
+        warning: { badgeCls: "bg-amber-100 text-amber-800", badgeTxt: "⚠ แจ้งเตือน", boxCls: "border-amber-300 bg-amber-50/70" },
+        error: { badgeCls: "bg-red-100 text-red-700", badgeTxt: "✕ ไม่พบ / ผิดพลาด", boxCls: "border-red-300 bg-red-50/70" }
+      }[level] || { badgeCls: "bg-slate-100 text-slate-600", badgeTxt: "-", boxCls: "border-slate-200 bg-slate-50" };
+
+      badge.textContent = styles.badgeTxt;
+      badge.className = `px-3 py-1 rounded-full text-[11px] font-extrabold ${styles.badgeCls}`;
+
+      if (!u) {
+        body.innerHTML = `<div class="rounded-2xl border-2 ${styles.boxCls} p-4 text-center text-xs sm:text-sm font-bold text-slate-700">${esc(message)}</div>`;
+        return;
+      }
+
+      const displayId = activeRole === "photo" ? (u.photoCouponId || ("PB-" + u.userId)) : u.userId;
+
+      body.innerHTML = `
+        <div class="rounded-2xl border-2 ${styles.boxCls} p-4 text-left space-y-2.5 fade-in">
+          <div class="text-xs sm:text-sm font-extrabold text-slate-800">${esc(message)}</div>
+          <div class="bg-white/90 rounded-xl p-3.5 border border-slate-200/80 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-craNavy text-white text-xs font-extrabold tracking-wider tabular-nums">${esc(displayId)}</span>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${u.regMode === "Walk-in" ? "bg-emerald-100 text-emerald-700" : "bg-blue-100 text-craNavy"}">${esc(u.regMode || "Pre-Register")}</span>
+            </div>
+            <div class="text-base font-extrabold text-craNavy">${esc(u.fullName || "-")}</div>
+            <div class="text-xs font-semibold text-slate-600">ประเภท: ${esc(formatPublicUserType(u))}</div>
+            <div class="pt-1.5 border-t border-slate-100 flex flex-wrap gap-2 text-[11px] font-bold">
+              <span class="px-2.5 py-0.5 rounded-full ${u.checkinStatus === "เช็คอินแล้ว" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}">
+                เช็คอิน: ${esc(u.checkinStatus || "ยังไม่เช็คอิน")}
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full ${u.photoStatus === "ใช้สิทธิ์แล้ว" ? "bg-emerald-100 text-emerald-700" : (u.photoStatus === "พร้อมใช้งาน" ? "bg-orange-100 text-craOrange" : "bg-slate-100 text-slate-500")}">
+                Photobooth: ${esc(u.photoStatus || "ยังไม่รับสิทธิ์")}
+              </span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 6. หน้าต่างแจ้งเตือนลายไทย (ฝั่งแอดมิน) ====================
+    function showAdminThaiModal(u, role) {
+      const modal = document.getElementById("adminThaiModal");
+      const medallion = document.getElementById("adminThaiMedallion");
+      const titleEl = document.getElementById("adminThaiTitle");
+      const wishEl = document.getElementById("adminThaiWish");
+      const nameEl = document.getElementById("adminThaiUserName");
+      const typeEl = document.getElementById("adminThaiUserType");
+      const idEl = document.getElementById("adminThaiUserId");
+      const petalLayer = document.getElementById("adminThaiPetalLayer");
+
+      if (role === "photo") {
+        medallion.className = "relative w-[72px] h-[72px] rounded-full bg-gradient-to-br from-craOrange via-orange-500 to-amber-500 border-[3px] border-amber-200 shadow-lg flex items-center justify-center";
+        titleEl.textContent = "เยี่ยม! ยืนยันใช้คูปองสำเร็จ";
+        wishEl.textContent = "ขอให้มีความสุข";
+        idEl.textContent = (u && u.photoCouponId) ? u.photoCouponId : ("PB-" + ((u && u.userId) || "MF27"));
+      } else {
+        medallion.className = "relative w-[72px] h-[72px] rounded-full bg-gradient-to-br from-craNavy via-craBlue to-[#1d4ed8] border-[3px] border-amber-300 shadow-lg flex items-center justify-center";
+        titleEl.textContent = "ยืนยันสำเร็จ!";
+        wishEl.textContent = "ขอให้วันนี้เป็นวันที่ดี";
+        idEl.textContent = (u && u.userId) ? u.userId : "MF27-0000";
+      }
+
+      nameEl.textContent = (u && u.fullName) ? u.fullName : "-";
+      typeEl.textContent = formatPublicUserType(u);
+
+      // กลีบดอกไม้ลายไทยโปรยเบาๆ
+      petalLayer.innerHTML = "";
+      const colors = role === "photo"
+        ? ["#f25c24", "#f59e0b", "#fbbf24", "#fde68a"]
+        : ["#f59e0b", "#f25c24", "#fbbf24", "#0f2d6b"];
+      for (let i = 0; i < 14; i++) {
+        const span = document.createElement("span");
+        span.className = "thai-petal";
+        const size = 9 + Math.floor(Math.random() * 8);
+        span.style.left = (Math.floor(Math.random() * 92) + 4) + "%";
+        span.style.animationDuration = (2.8 + Math.random() * 2.2).toFixed(2) + "s";
+        span.style.animationDelay = (Math.random() * 1.2).toFixed(2) + "s";
+        const color = colors[i % colors.length];
+        span.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 20 20" fill="${color}" opacity="0.85"><path d="M10 1 C13 6 15 9 10 19 C5 9 7 6 10 1 Z"/></svg>`;
+        petalLayer.appendChild(span);
+      }
+
+      // รีเซ็ตอนิเมชันเครื่องหมายถูก & แถบเวลานับถอยหลัง
+      const chk = document.getElementById("adminThaiCheckPath");
+      if (chk) {
+        chk.classList.remove("thai-check-path");
+        void chk.getBoundingClientRect();
+        chk.classList.add("thai-check-path");
+      }
+      const bar = document.getElementById("adminThaiTimerBar");
+      if (bar) {
+        bar.classList.remove("thai-timer-fill");
+        void bar.getBoundingClientRect();
+        bar.classList.add("thai-timer-fill");
+      }
+
+      modal.classList.remove("hidden");
+      if (adminModalAutoCloseTimer) clearTimeout(adminModalAutoCloseTimer);
+      adminModalAutoCloseTimer = setTimeout(closeAdminThaiModal, 4000);
+    }
+
+    function closeAdminThaiModal() {
+      if (adminModalAutoCloseTimer) {
+        clearTimeout(adminModalAutoCloseTimer);
+        adminModalAutoCloseTimer = null;
+      }
+      document.getElementById("adminThaiModal").classList.add("hidden");
+    }
+
+    // ==================== 7. ค้นหาผู้ลงทะเบียน (แสดงเฉพาะ ID, ชื่อ, ประเภท) ====================
+    async function handleSearchSubmit(e) {
+      e.preventDefault();
+      const q = document.getElementById("searchInput").value.trim();
+      const box = document.getElementById("searchResults");
+      if (!q) {
+        box.innerHTML = "";
+        return;
+      }
+
+      box.innerHTML = `<div class="py-4 text-center text-xs text-slate-400">กำลังค้นหา...</div>`;
+      const res = await callAPI("searchUser", { pin: activePin, query: q });
+
+      if (!res || !res.ok) {
+        box.innerHTML = `<div class="py-3 text-center text-xs text-red-500">${esc((res && res.message) || "ค้นหาไม่สำเร็จ")}</div>`;
+        return;
+      }
+
+      const list = res.results || [];
+      if (list.length === 0) {
+        box.innerHTML = `<div class="py-4 text-center text-xs text-slate-400">ไม่พบผู้ลงทะเบียนที่ตรงกับ "${esc(q)}"</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map((u) => renderSearchItem(u)).join("");
+    }
+
+    function renderSearchItem(u) {
+      const isCheckedIn = u.checkinStatus === "เช็คอินแล้ว";
+      const isPhotoUsed = u.photoStatus === "ใช้สิทธิ์แล้ว";
+      let actionBtn = "";
+
+      if (activeRole === "checkin") {
+        actionBtn = isCheckedIn
+          ? `<span class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-700 text-[11px] font-extrabold">เช็คอินแล้ว</span>`
+          : `<button type="button" onclick="processCodeAction('${esc(u.userId)}')" class="px-3.5 py-1.5 rounded-xl bg-craNavy hover:bg-blue-900 text-white text-xs font-extrabold transition active:scale-95">เช็คอิน</button>`;
+      } else {
+        if (!isCheckedIn) {
+          actionBtn = `<span class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-[11px] font-extrabold">ยังไม่เช็คอิน</span>`;
+        } else if (isPhotoUsed) {
+          actionBtn = `<span class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-700 text-[11px] font-extrabold">ใช้สิทธิ์แล้ว</span>`;
+        } else {
+          const code = u.photoCouponId || ("PB-" + u.userId);
+          actionBtn = `<button type="button" onclick="processCodeAction('${esc(code)}')" class="px-3.5 py-1.5 rounded-xl bg-craOrange hover:bg-orange-600 text-white text-xs font-extrabold transition active:scale-95">ตัดสิทธิ์ Photo</button>`;
+        }
+      }
+
+      return `
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold text-craOrange tabular-nums">${esc(u.userId)}</span>
+              <span class="text-xs sm:text-sm font-extrabold text-craNavy truncate">${esc(u.fullName)}</span>
+            </div>
+            <div class="text-[11px] text-slate-500 truncate mt-0.5">
+              ${esc(formatPublicUserType(u))}
+            </div>
+          </div>
+          <div class="flex items-center justify-end gap-2 shrink-0">
+            ${actionBtn}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 8. ตารางรายการล่าสุด 25 คน (แสดงเฉพาะ ID, ชื่อ, ประเภท) ====================
+    function setTableFilter(f) {
+      currentTableFilter = f;
+      document.querySelectorAll(".tbl-filter").forEach((btn) => {
+        const val = btn.getAttribute("data-filter");
+        btn.className = val === f
+          ? "tbl-filter px-3 py-1.5 rounded-xl bg-craNavy text-white"
+          : "tbl-filter px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50";
+      });
+      renderRecentTable();
+    }
+
+    function renderRecentTable() {
+      const tbody = document.getElementById("recentTableBody");
+      const rows = recentUsers.filter((u) => {
+        if (currentTableFilter === "PENDING") return u.checkinStatus !== "เช็คอินแล้ว";
+        if (currentTableFilter === "CHECKED_IN") return u.checkinStatus === "เช็คอินแล้ว";
+        if (currentTableFilter === "PHOTO_USED") return u.photoStatus === "ใช้สิทธิ์แล้ว";
+        return true;
+      });
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-xs">ไม่มีรายการในหมวดหมู่นี้</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((u) => {
+        const isCheckedIn = u.checkinStatus === "เช็คอินแล้ว";
+        const isPhotoUsed = u.photoStatus === "ใช้สิทธิ์แล้ว";
+        const isPhotoReady = u.photoStatus === "พร้อมใช้งาน";
+
+        let quickBtn = `<span class="text-[11px] text-slate-400">-</span>`;
+        if (activeRole === "checkin" && !isCheckedIn) {
+          quickBtn = `<button type="button" onclick="processCodeAction('${esc(u.userId)}')" class="px-3 py-1.5 rounded-xl bg-craNavy hover:bg-blue-900 text-white text-xs font-extrabold transition active:scale-95">เช็คอิน</button>`;
+        } else if (activeRole === "photo" && isCheckedIn && !isPhotoUsed) {
+          const code = u.photoCouponId || ("PB-" + u.userId);
+          quickBtn = `<button type="button" onclick="processCodeAction('${esc(code)}')" class="px-3 py-1.5 rounded-xl bg-craOrange hover:bg-orange-600 text-white text-xs font-extrabold transition active:scale-95">ตัดสิทธิ์</button>`;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-3 align-top whitespace-nowrap">
+              <div class="font-extrabold text-craNavy tabular-nums">${esc(u.userId)}</div>
+              <span class="inline-block mt-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full ${u.regMode === "Walk-in" ? "bg-emerald-50 text-emerald-700" : "bg-blue-50 text-craNavy"}">
+                ${esc(u.regMode || "Pre-Register")}
+              </span>
+            </td>
+            <td class="py-3 px-3 align-top">
+              <div class="font-bold text-slate-800">${esc(u.fullName)}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${esc(formatPublicUserType(u))}</div>
+            </td>
+            <td class="py-3 px-3 align-top text-center whitespace-nowrap">
+              <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-extrabold ${isCheckedIn ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}">
+                ${isCheckedIn ? "✓ เช็คอินแล้ว" : "รอเช็คอิน"}
+              </span>
+              ${u.checkinTime ? `<div class="text-[10px] text-slate-400 mt-0.5 tabular-nums">${esc(u.checkinTime)}</div>` : ""}
+            </td>
+            <td class="py-3 px-3 align-top text-center whitespace-nowrap">
+              <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-extrabold ${isPhotoUsed ? "bg-emerald-100 text-emerald-700" : (isPhotoReady ? "bg-orange-100 text-craOrange" : "bg-slate-100 text-slate-500")}">
+                ${esc(u.photoStatus || "ยังไม่รับสิทธิ์")}
+              </span>
+              ${u.photoUsedTime ? `<div class="text-[10px] text-slate-400 mt-0.5 tabular-nums">${esc(u.photoUsedTime)}</div>` : ""}
+            </td>
+            <td class="py-3 px-3 align-top text-right whitespace-nowrap">
+              ${quickBtn}
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // ==================== 9. เริ่มต้นทำงาน ====================
+    window.addEventListener("DOMContentLoaded", () => {
+      loadDriveImageWithFallback(document.getElementById("adminBgImg"), CONFIG.BG_FILE_ID);
+      loadDriveImageWithFallback(document.getElementById("loginLogoImg"), CONFIG.LOGO_FILE_ID);
+
+      if (activePin && activeRole) {
+        enterAdminWorkspace();
+      }
+    });
+  </script>
+</body>
+</html>
