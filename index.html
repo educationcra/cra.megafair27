@@ -706,12 +706,17 @@
       };
 
       const DEFAULT_AGENDA = [
-        { Time_Slot: '08:30 - 09:00', Title: 'ลงทะเบียนเข้าร่วมงานและเปิดโซนนิทรรศการ', Speaker: 'ทีมงาน CRA', Zone_Tag: 'ALL', Description: 'ผู้ร่วมงานและนักศึกษาเช็คอินเข้างาน Convention Hall ชั้น 6 และปลดล็อกคูปอง Photobooth ฟรี' },
-        { Time_Slot: '09:00 - 09:45', Title: 'พิธีเปิดงาน CRA MEGA FAIR 2027', Speaker: 'ผู้บริหารราชวิทยาลัยจุฬาภรณ์', Zone_Tag: 'STAGE', Description: 'Unlock Your Career. Expand Your Mind.' },
-        { Time_Slot: '10:00 - 11:30', Title: 'เสวนาเส้นทางอาชีพสายสุขภาพและเทคโนโลยีในยุคใหม่', Speaker: 'วิทยากรผู้เชี่ยวชาญจากองค์กรชั้นนำ', Zone_Tag: 'JOB', Description: 'เจาะลึกทักษะและโอกาสการทำงานที่โรงพยาบาลและบริษัทชั้นนำมองหา' },
-        { Time_Slot: '11:30 - 13:00', Title: 'เลือกชมหนังสือและเสนอรายชื่อหนังสือเข้าห้องสมุด CRA', Speaker: 'สำนักพิมพ์และห้องสมุด CRA', Zone_Tag: 'BOOK', Description: 'ตำราเฉพาะทางสายสุขภาพ หนังสือ How-to และวรรณกรรมน่าอ่าน' },
-        { Time_Slot: '13:00 - 15:30', Title: 'Workshop ทำกำไลจากวัสดุ Recycle & กิจกรรมชมรม', Speaker: 'สโมสรนักศึกษา CRA', Zone_Tag: 'FAIR', Description: 'ร่วมทำ Workshop สุดสร้างสรรค์และนำขวดพลาสติกมาแลกชั่วโมงกิจกรรม' },
-        { Time_Slot: '15:30 - 17:00', Title: 'ช่วงพบปะพูดคุย สมัครงาน และถ่ายภาพที่ระลึก Photobooth', Speaker: 'ทุกโซนกิจกรรม', Zone_Tag: 'ALL', Description: 'ส่งท้ายความประทับใจและใช้สิทธิ์คูปอง Photobooth ฟรีภายในงาน' },
+        { Time_Slot: '08:30 เป็นต้นไป', Title: 'ลงทะเบียนเข้าร่วมงาน', Speaker: 'ทีมงาน CRA', Zone_Tag: 'ALL', Description: 'ผู้ร่วมงานและนักศึกษาลงทะเบียนเข้างาน Convention Hall และรับบัตรเข้าร่วมกิจกรรม', Sort_Order: 1 },
+        { Time_Slot: '09:00 - 09:30', Title: 'พิธีเปิดงาน CRA MEGA Fair 2027', Speaker: 'ทีมงาน CRA', Zone_Tag: 'ALL', Description: 'มอบรางวัลสุดยอดนักอ่าน ถ่ายรูปร่วมกันกับตัวแทนผู้มาออกบูธ\nพิธีกรกล่าวขอบคุณภาพรวมและสปอนเซอร์', Sort_Order: 2 },
+        { Time_Slot: '09:45 - 10:00', Title: 'ผู้บริหารเดินเยี่ยมชมบูธต่าง ๆ มอบเกียรติบัตรกับผู้มาออกบูธ', Speaker: 'ผู้บริหารราชวิทยาลัยจุฬาภรณ์', Zone_Tag: 'ALL', Description: '- ผู้บริหารเดินเยี่ยมชมบูธต่าง ๆ\n- นักศึกษาคณะวิทยาศาสตร์ เล่นดนตรีโฟล์คซอง เพลงพระราชนิพนธ์', Sort_Order: 3 },
+        { Time_Slot: '10:00 - 10:30', Title: 'โชว์พิเศษจากคณะ เพื่อให้รู้จักหลักสูตรมากขึ้น', Speaker: 'คณะ/หลักสูตร ราชวิทยาลัยจุฬาภรณ์', Zone_Tag: 'JOB, STAGE', Description: 'เจาะลึกทักษะที่โรงพยาบาลและบริษัทชั้นนำมองหา', Sort_Order: 4 },
+        { Time_Slot: '10:30 - 11:00', Title: 'ช่วงเสวนา สัมภาษณ์แขกรับเชิญพิเศษ', Speaker: 'JOB BKK', Zone_Tag: 'JOB, STAGE', Description: '', Sort_Order: 5 },
+        { Time_Slot: '11:00 - 12:00', Title: 'สัมภาษณ์นักศึกษาศิษย์เก่า หัวข้อ First Jobber Journey: เปิดประสบการณ์ก้าวแรกของชีวิตการทำงาน', Speaker: 'คุณโม ธนากร', Zone_Tag: 'JOB, STAGE', Description: 'หมอกร&หมอพร้อม และศิษย์เก่าราชวิทยาลัยจุฬาภรณ์', Sort_Order: 6 },
+        { Time_Slot: '12:00 - 13:30', Title: 'สัมภาษณ์ผู้ประกอบการ ผ่าน LIVE เพจราชวิทยาลัยจุฬาภรณ์', Speaker: 'สโมสรนักศึกษา และ ทีมงาน CRA', Zone_Tag: 'ALL', Description: '', Sort_Order: 7 },
+        { Time_Slot: '13:30 - 14:00', Title: 'พูดคุยกับนักเขียนชื่อดัง นิ้วกลม', Speaker: 'นักเขียน นิ้วกลม', Zone_Tag: 'BOOK, STAGE', Description: '', Sort_Order: 8 },
+        { Time_Slot: '14:00 - 15:50', Title: 'กิจกรรมการแข่งขัน ชมรม CRA DANCE CLUB', Speaker: 'สโมสรนักศึกษา และ ทีมงาน CRA', Zone_Tag: 'FAIR, STAGE', Description: '', Sort_Order: 9 },
+        { Time_Slot: '15:50 - 16:30', Title: 'ประกาศผลการแข่งขันมอบถ้วยรางวัลและของรางวัล', Speaker: 'สโมสรนักศึกษา และ ทีมงาน CRA', Zone_Tag: 'FAIR, STAGE', Description: '', Sort_Order: 10 },
+        { Time_Slot: '16:30 - 17:00', Title: 'บันทึกภาพร่วมกัน เสร็จสิ้นกิจกรรม', Speaker: 'สโมสรนักศึกษา และ ทีมงาน CRA', Zone_Tag: 'FAIR, STAGE', Description: '', Sort_Order: 11 },
       ];
 
       let agendaData = DEFAULT_AGENDA.slice();
@@ -724,7 +729,7 @@
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
 
-      // โหลดรูปภาพจาก Google Drive พร้อม Fallback (ใช้ =s0 เพื่อคงความคมชัดและพื้นหลังโปร่งใส)
+      // โหลดรูปภาพจาก Google Drive พร้อมระบบ Fallback อัตโนมัติ
       function loadDriveImageWithFallback(imgEl, fileId, fallbackPlaceholder) {
         if (!imgEl || !fileId) return;
         const urls = [
@@ -743,146 +748,146 @@
         next();
       }
 
+      // โหลดรูปภาพทั้งหมดบนหน้าหลัก
       function initPageImages() {
-        loadDriveImageWithFallback(document.getElementById('navLogoImg'), CONFIG.LOGO_FILE_ID);
-        loadDriveImageWithFallback(document.getElementById('footerLogoImg'), CONFIG.LOGO_FILE_ID);
-        loadDriveImageWithFallback(document.getElementById('pageBgBase'), CONFIG.BG_BASE_FILE_ID);
-        loadDriveImageWithFallback(document.getElementById('pageBgMid'), CONFIG.BG_MID_FILE_ID);
+        loadDriveImageWithFallback(document.getElementById('navLogoImg'), CONFIG.LOGO_FILE_ID, '');
+        loadDriveImageWithFallback(document.getElementById('footerLogoImg'), CONFIG.LOGO_FILE_ID, '');
+        loadDriveImageWithFallback(document.getElementById('pageBgBase'), CONFIG.BG_BASE_FILE_ID, '');
+        loadDriveImageWithFallback(document.getElementById('pageBgMid'), CONFIG.BG_MID_FILE_ID, '');
         loadDriveImageWithFallback(
           document.getElementById('heroCharactersImg'),
           CONFIG.HERO_CHARACTERS_FILE_ID,
-          'https://placehold.co/600x480/e0f2fe/0f2d6b?text=CRA+MEGA+FAIR+2027'
+          'https://placehold.co/560x420/e0f2fe/0f2d6b?text=CRA+MEGA+FAIR+2027'
         );
         loadDriveImageWithFallback(
           document.getElementById('perksPhotoboothImg'),
-          CONFIG.PHOTOBOOTH_IMG_FILE_ID
+          CONFIG.PHOTOBOOTH_IMG_FILE_ID,
+          'https://placehold.co/320x320/ffedd5/f25c24?text=CRA+Photobooth'
         );
         loadDriveImageWithFallback(
           document.getElementById('venueBuildingImg'),
           CONFIG.VENUE_BUILDING_FILE_ID,
-          'https://placehold.co/1200x600/e0f2fe/0f2d6b?text=Chulabhorn+Hospital+Building'
+          'https://placehold.co/800x400/e2e8f0/0f2d6b?text=Chulabhorn+Hospital'
         );
       }
 
-      // ระบบเฟดสลับพื้นหลัง: บนสุดแสดงภาพเมืองรับกับการ์ดสรุป -> กลางเฟดเป็นลายไทย -> ล่างสุดเฟดกลับมาภาพเมืองตอนต้น
+      // ควบคุมเมนูมือถือ
+      function initMobileMenu() {
+        const btn = document.getElementById('btnMobileMenu');
+        const panel = document.getElementById('mobileMenuPanel');
+        const iconOpen = document.getElementById('iconMenuOpen');
+        const iconClose = document.getElementById('iconMenuClose');
+        if (!btn || !panel) return;
+
+        const setOpen = (open) => {
+          panel.classList.toggle('hidden', !open);
+          if (iconOpen) iconOpen.classList.toggle('hidden', open);
+          if (iconClose) iconClose.classList.toggle('hidden', !open);
+        };
+
+        btn.addEventListener('click', () => setOpen(panel.classList.contains('hidden')));
+        panel.querySelectorAll('a').forEach((link) => {
+          link.addEventListener('click', () => setOpen(false));
+        });
+      }
+
+      // นับถอยหลังสู่วันจัดงาน (3 ก.พ. 2570)
+      function startEventCountdown() {
+        const targetTime = new Date(CONFIG.EVENT_START_ISO).getTime();
+        const elDays = document.getElementById('cdDays');
+        const elHours = document.getElementById('cdHours');
+        const elMins = document.getElementById('cdMins');
+        const elSecs = document.getElementById('cdSecs');
+        const heading = document.getElementById('countdownHeading');
+
+        const tick = () => {
+          const diff = targetTime - Date.now();
+          if (diff <= 0) {
+            if (elDays) elDays.textContent = '00';
+            if (elHours) elHours.textContent = '00';
+            if (elMins) elMins.textContent = '00';
+            if (elSecs) elSecs.textContent = '00';
+            if (heading) heading.textContent = 'วันจัดงาน CRA MEGA FAIR 2027 มาถึงแล้ว!';
+            return;
+          }
+          const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+          const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+          const m = Math.floor((diff / (1000 * 60)) % 60);
+          const s = Math.floor((diff / 1000) % 60);
+
+          if (elDays) elDays.textContent = String(d).padStart(2, '0');
+          if (elHours) elHours.textContent = String(h).padStart(2, '0');
+          if (elMins) elMins.textContent = String(m).padStart(2, '0');
+          if (elSecs) elSecs.textContent = String(s).padStart(2, '0');
+        };
+
+        tick();
+        setInterval(tick, 1000);
+      }
+
+      // เฟดสลับพื้นหลังอัตโนมัติตามการเลื่อนหน้าจอ (คงภาพเมืองตอนต้นจนเลยการ์ดสรุป แล้วเฟดกลับมาปิดท้ายตอนล่างสุด)
       function initScrollBackgroundFade() {
-        const bgMid = document.getElementById('pageBgMid');
-        const summaryEl = document.getElementById('eventSummaryGrid');
-        if (!bgMid) return;
+        const midBg = document.getElementById('pageBgMid');
+        const summaryCard = document.getElementById('eventSummaryGrid');
+        if (!midBg) return;
 
-        let ticking = false;
-        const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
-
-        const updateOpacity = () => {
-          ticking = false;
+        let rafPending = false;
+        const updateFade = () => {
+          rafPending = false;
           const scrollY = window.scrollY || window.pageYOffset || 0;
           const vh = window.innerHeight || 800;
           const docH = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
           const maxScroll = Math.max(1, docH - vh);
 
-          let midProgress = 0;
-          if (summaryEl) {
-            const rect = summaryEl.getBoundingClientRect();
-            const fadeStartY = vh * 0.28;
-            const fadeEndY = -80;
-            midProgress = clamp((fadeStartY - rect.bottom) / Math.max(1, fadeStartY - fadeEndY), 0, 1);
+          // จุดเริ่มเฟดเข้า: รอให้การ์ดสรุปข้อมูลเลื่อนขึ้นไปถึง 28% จากขอบบน
+          let fadeIn = 0;
+          if (summaryCard) {
+            const rect = summaryCard.getBoundingClientRect();
+            const startY = vh * 0.28;
+            const span = Math.max(240, vh * 0.38);
+            fadeIn = Math.min(1, Math.max(0, (startY - rect.top) / span));
           } else {
-            const midStart = Math.min(vh * 0.55, 420);
-            const midEnd = Math.min(vh * 1.15, 920);
-            midProgress = clamp((scrollY - midStart) / Math.max(1, midEnd - midStart), 0, 1);
+            fadeIn = Math.min(1, Math.max(0, (scrollY - vh * 0.35) / 320));
           }
 
+          // จุดเฟดออกตอนท้ายหน้า: ค่อยๆ เฟดกลับสู่ภาพเมืองด้านล่างก่อนถึง Footer
           const distFromBottom = maxScroll - scrollY;
-          const bottomFadeRange = Math.min(vh * 0.95, 780);
-          const bottomOffset = Math.min(vh * 0.12, 110);
-          const bottomProgress = clamp(
-            1 - ((distFromBottom - bottomOffset) / Math.max(1, bottomFadeRange)),
-            0,
-            1
-          );
+          const bottomFadeZone = Math.max(420, vh * 0.7);
+          const fadeOut = Math.min(1, Math.max(0, distFromBottom / bottomFadeZone));
 
-          const midOpacity = clamp(midProgress * (1 - bottomProgress), 0, 1);
-          bgMid.style.opacity = String(midOpacity.toFixed(3));
+          midBg.style.opacity = (fadeIn * fadeOut).toFixed(3);
         };
 
-        const onScrollOrResize = () => {
-          if (!ticking) {
-            ticking = true;
-            window.requestAnimationFrame(updateOpacity);
+        const onScroll = () => {
+          if (!rafPending) {
+            rafPending = true;
+            requestAnimationFrame(updateFade);
           }
         };
 
-        window.addEventListener('scroll', onScrollOrResize, { passive: true });
-        window.addEventListener('resize', onScrollOrResize, { passive: true });
-        updateOpacity();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll, { passive: true });
+        updateFade();
       }
 
-      // เมนูมือถือ
-      function initMobileMenu() {
-        const btnMobile = document.getElementById('btnMobileMenu');
-        const mobilePanel = document.getElementById('mobileMenuPanel');
-        const iconOpen = document.getElementById('iconMenuOpen');
-        const iconClose = document.getElementById('iconMenuClose');
-        if (!btnMobile || !mobilePanel) return;
-
-        btnMobile.addEventListener('click', () => {
-          const isOpen = !mobilePanel.classList.contains('hidden');
-          mobilePanel.classList.toggle('hidden', isOpen);
-          iconOpen.classList.toggle('hidden', !isOpen);
-          iconClose.classList.toggle('hidden', isOpen);
-        });
-        mobilePanel.querySelectorAll('a').forEach((a) => {
-          a.addEventListener('click', () => {
-            mobilePanel.classList.add('hidden');
-            iconOpen.classList.remove('hidden');
-            iconClose.classList.add('hidden');
-          });
-        });
-      }
-
-      // นับถอยหลังสู่วันจัดงาน
-      function startEventCountdown() {
-        const target = new Date(CONFIG.EVENT_START_ISO).getTime();
-        const heading = document.getElementById('countdownHeading');
-        const elD = document.getElementById('cdDays');
-        const elH = document.getElementById('cdHours');
-        const elM = document.getElementById('cdMins');
-        const elS = document.getElementById('cdSecs');
-        const tick = () => {
-          const diff = target - Date.now();
-          if (diff <= 0) {
-            if (heading) heading.textContent = 'วันจัดงาน CRA MEGA FAIR 2027 มาถึงแล้ว!';
-            elD.textContent = '00'; elH.textContent = '00'; elM.textContent = '00'; elS.textContent = '00';
-            return;
-          }
-          elD.textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
-          elH.textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
-          elM.textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
-          elS.textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
-        };
-        tick();
-        setInterval(tick, 1000);
-      }
-
-      // ดึงสถานะและยอดผู้ลงทะเบียนสด (แสดงช่องยอดผู้ลงทะเบียนเฉพาะเมื่อ >= 300 คน)
+      // ดึงสถานะการลงทะเบียนและกำหนดการสดจาก Google Sheets (Code.gs)
       async function fetchRegistrationStatus() {
         try {
-          const res = await fetch(`${CONFIG.REG_API_URL}?action=getPublicStatus&t=${Date.now()}`);
-          if (!res.ok) return;
+          const res = await fetch(`${CONFIG.REG_API_URL}?action=getPublicStatus`);
           const data = await res.json();
           if (!data || !data.ok) return;
 
-          const count = Number(data.totalRegistered || 0);
-          const visitorsCard = document.getElementById('kpiVisitorsCard');
-          const visitorsNum = document.getElementById('kpiVisitors');
+          // แสดงยอดผู้ลงทะเบียนอัตโนมัติเมื่อมียอดตั้งแต่ 300 คนขึ้นไป
+          const total = Number(data.totalRegistered || 0);
+          const kpiCard = document.getElementById('kpiVisitorsCard');
+          const kpiNum = document.getElementById('kpiVisitors');
           const summaryGrid = document.getElementById('eventSummaryGrid');
-
-          if (count >= CONFIG.MIN_VISITORS_TO_SHOW && visitorsCard && visitorsNum) {
-            visitorsNum.textContent = count.toLocaleString('th-TH');
-            visitorsCard.classList.remove('hidden');
+          if (kpiCard && kpiNum && total >= CONFIG.MIN_VISITORS_TO_SHOW) {
+            kpiNum.textContent = total.toLocaleString('th-TH');
+            kpiCard.classList.remove('hidden');
             if (summaryGrid) {
               summaryGrid.classList.remove('sm:grid-cols-3');
-              summaryGrid.classList.add('grid-cols-2', 'md:grid-cols-4');
+              summaryGrid.classList.add('sm:grid-cols-4');
             }
           }
 
@@ -895,9 +900,24 @@
               pill.textContent = 'เปิดลงทะเบียนล่วงหน้าแล้ว';
             }
           }
+
+          // อัปเดตกำหนดการสดจากแผ่นชีท Agenda (เรียงตาม Sort_Order)
+          if (Array.isArray(data.agenda) && data.agenda.length > 0) {
+            agendaData = data.agenda.slice().sort((a, b) => Number(a.Sort_Order || 0) - Number(b.Sort_Order || 0));
+            renderAgenda();
+          }
         } catch (err) {
           console.warn('Unable to load registration status:', err);
         }
+      }
+
+      // แยกแท็กโซนกรณีคั่นด้วยคอมม่า เช่น "JOB, STAGE"
+      function parseAgendaTags(raw) {
+        const list = String(raw || 'ALL')
+          .split(',')
+          .map((t) => t.trim().toUpperCase())
+          .filter(Boolean);
+        return list.length > 0 ? list : ['ALL'];
       }
 
       // แสดงตารางกำหนดการ
@@ -914,8 +934,8 @@
         const filtered = activeAgendaTag === 'ALL'
           ? agendaData
           : agendaData.filter((it) => {
-              const t = String(it.Zone_Tag || '').toUpperCase();
-              return t === activeAgendaTag || t === 'ALL';
+              const tags = parseAgendaTags(it.Zone_Tag);
+              return tags.includes(activeAgendaTag) || tags.includes('ALL');
             });
 
         if (filtered.length === 0) {
@@ -924,7 +944,11 @@
         }
 
         list.innerHTML = filtered.map((it) => {
-          const meta = tagMeta[String(it.Zone_Tag || 'ALL').toUpperCase()] || tagMeta.ALL;
+          const tags = parseAgendaTags(it.Zone_Tag);
+          const badgesHtml = tags.map((t) => {
+            const meta = tagMeta[t] || { label: t, cls: 'bg-slate-100 text-slate-700 border-slate-200' };
+            return `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${meta.cls}">${esc(meta.label)}</span>`;
+          }).join('');
           return `
             <article class="glass-surface rounded-2xl border border-white/90 hover:border-craNavy/30 hover:shadow-lg transition-all p-5 flex flex-col gap-2.5 shadow-sm">
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -932,10 +956,10 @@
                   <svg class="w-4 h-4 text-craOrange" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                   ${esc(it.Time_Slot || 'TBA')}
                 </span>
-                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${meta.cls}">${esc(meta.label)}</span>
+                <div class="flex flex-wrap items-center gap-1.5">${badgesHtml}</div>
               </div>
               <h3 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">${esc(it.Title || '')}</h3>
-              ${it.Description ? `<p class="text-sm sm:text-base text-slate-600 leading-relaxed">${esc(it.Description)}</p>` : ''}
+              ${it.Description ? `<p class="text-sm sm:text-base text-slate-600 leading-relaxed whitespace-pre-line">${esc(it.Description)}</p>` : ''}
               ${it.Speaker ? `<div class="text-sm text-slate-500 mt-auto pt-1"><strong class="text-slate-700">วิทยากร / ผู้ดำเนินกิจกรรม:</strong> ${esc(it.Speaker)}</div>` : ''}
             </article>
           `;
