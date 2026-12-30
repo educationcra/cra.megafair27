@@ -1937,12 +1937,17 @@
       const finalCurriculum = document.getElementById("curriculumInput").value || document.getElementById("genCurriculumInput").value.trim();
       const finalYear = document.getElementById("yearSelect").value || document.getElementById("genYearSelect").value;
 
+      // แยกประเภทอัตโนมัติ: หากเลือกกลุ่มสถาบันอื่นและระบุชั้นปีเป็นมัธยมศึกษา ให้บันทึกประเภทเป็น "นักเรียน" ทันที
+      const finalUserType = (uType === "นักศึกษา" && finalYear.includes("มัธยม"))
+        ? "นักเรียน"
+        : uType;
+
       const payload = {
         idToken: currentIdToken,
         prefix: getFinalPrefix(),
         fname: document.getElementById("fnameInput").value.trim(),
         lname: document.getElementById("lnameInput").value.trim(),
-        userType: uType,
+        userType: finalUserType,
         craType: document.getElementById("craTypeInput").value,
         institution: document.getElementById("institutionInput").value.trim(),
         workplace: document.getElementById("workplaceInput").value.trim(),
